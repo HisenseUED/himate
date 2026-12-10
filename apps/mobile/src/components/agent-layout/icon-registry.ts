@@ -1,4 +1,4 @@
-import { Bot, CalendarClock, FileText, FolderOpen, MessageSquarePlus, MessageSquareText, Plug, Puzzle, type LucideIcon, GraduationCap } from "lucide-react"
+import { Bot, CalendarClock, File, FileText, Globe, Presentation, TableProperties, FolderOpen, MessageSquarePlus, MessageSquareText, Plug, Puzzle, type LucideIcon, GraduationCap } from "lucide-react"
 
 export type ContextType =
   | "upload"
@@ -23,4 +23,13 @@ export const contextIcons: Record<ContextType, LucideIcon> = {
   专家: Bot,
   技能: Puzzle,
   连接器: Plug,
+}
+
+export const artifactIcons = { online: Globe, feishu: FileText, file: File }
+
+export function fileArtifactIcon(fileName: string): LucideIcon {
+  if (/\.(doc|docx|docm|dot|dotx|dotm)$/i.test(fileName)) return FileText
+  if (/\.(xls|xlsx|xlsm|xlsb|xlt|xltx|xltm|csv|tsv)$/i.test(fileName)) return TableProperties
+  if (/\.(ppt|pptx|pptm|pps|ppsx|ppsm|pot|potx|potm)$/i.test(fileName)) return Presentation
+  return artifactIcons.file
 }

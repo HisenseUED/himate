@@ -4,11 +4,11 @@ import type { ProductBlockAction } from '../conversation'
 export type SearchResult = { id: string; title: string; description: string; url: string; source: string }
 export type PanelView =
   | { type: 'search-results'; title: string; query: string; results: SearchResult[] }
-  | { type: 'browser'; title: string; url: string; description?: string; source?: string }
-  | { type: 'file-preview'; title: string; fileName: string; content: string; fileType?: string }
-export type ImageView = { type: 'image'; title: string; fileName: string; src: string; alt?: string; fileType?: string }
-export type ImmersiveArtifactTarget = PanelView | ImageView
-export type PanelTab = { id: string } & PanelView
+  | { type: 'browser'; title: string; url: string; provider?: 'feishu'; description?: string; source?: string }
+  | { type: 'file-preview'; title: string; fileName: string; content: string; asset?: { download: string; preview: string; pages?: readonly string[] }; fileType?: string }
+export type ImageView = { type: 'image'; title: string; fileName: string; src: string; alt?: string; fileType?: string; demoDownload?: boolean }
+export type VideoView = { type: 'video'; title: string; fileName: string; src: string; poster: string }
+export type ImmersiveArtifactTarget = PanelView | ImageView | VideoView
 
 export type ExecutionActionData = { label: string; type: 'skill' | 'api' | 'query' | 'script' | 'file' | 'connector' | 'knowledge' | 'web'; target?: ImmersiveArtifactTarget }
 export type ReasoningData = { id: string; content: string; running?: boolean }

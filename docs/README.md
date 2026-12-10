@@ -27,6 +27,8 @@
 
 - [专家目录实施计划](plans/2026-11-07-expert-directory.md)：已确认的三Tab、跨页召唤与可调度名单实施步骤。
 
+- [移动端制品同步计划](plans/2026-12-10-mobile-artifact-parity.md)：卡片、面板、示例资源与验证范围。
+
 ## 参考与证据
 
 - [原始 UED 文档](reference/UED-员工智能工作台V1.0.md)：上游参考，部分描述早于当前实现。

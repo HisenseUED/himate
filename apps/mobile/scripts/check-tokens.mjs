@@ -21,7 +21,7 @@ function visit(dir) {
 }
 visit("src");
 let assetCount=0;
-for (const directory of ["public/figma-home","public/generated-banners","public/host-tabs"]) {
+for (const directory of ["public/figma-home","public/generated-banners","public/host-tabs","public/artifacts"]) {
  const manifest=JSON.parse(readFileSync(join(directory,"manifest.json"),"utf8"));
  for(const asset of manifest.assets) {if(statSync(join(directory,asset.file)).size!==asset.bytes)errors.push(`资源损坏：${asset.file}`);assetCount++}
 }

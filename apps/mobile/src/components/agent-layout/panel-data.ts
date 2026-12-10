@@ -1,4 +1,4 @@
-import type { ImageView, PanelView, SearchResult } from "./panel-types"
+import type { ImageView, PanelView, SearchResult, VideoView } from "./panel-types"
 
 /**
  * 独立面板的场景数据层。
@@ -144,3 +144,144 @@ export const coffeeIndustryResearchReport = filePreview(
   "# 2024—2026 中国现制咖啡行业调研报告\n\n## 执行摘要\n\n中国现制咖啡市场仍处于高频扩张与结构分化并行阶段。大众价格带继续依赖门店密度、供应链效率和会员运营争夺份额；精品、茶咖融合与功能性产品则构成差异化增量。\n\n## 市场与竞争格局\n\n- 市场扩容由消费频次提升和门店网络下沉共同推动。\n- 头部品牌围绕价格带、门店效率与产品上新频率展开竞争。\n- 下沉市场增速更快，但对供应链稳定性和区域化选品提出更高要求。\n\n## 消费趋势\n\n- 低糖乳咖、地域风味与功能性原料的关注度持续上升。\n- 办公与下午茶场景贡献主要增量，非早餐时段仍有明显机会。\n- 茶咖融合产品在新品测试中展现出更高的复购潜力。\n\n## 新品规划建议\n\n1. 优先验证低糖乳咖与地域风味组合，建立可规模化复制的产品基线。\n2. 按城市层级测试价格带和渠道组合，降低全国同步上新的风险。\n3. 围绕下午时段设计轻负担、可分享的产品与会员触达机制。\n\n## 研究边界\n\n本报告基于 2024—2026 年公开行业研究、品牌财报与消费趋势资料整理，适用于新品规划阶段的方向判断与后续区域测试设计。",
   "2024—2026 中国现制咖啡行业调研报告",
 )
+
+type DocumentView = Extract<PanelView, { type: "file-preview" }>
+const document = (fileName: string, content: string): DocumentView => ({ type: "file-preview", title: fileName.replace(/\.[^.]+$/, ""), fileName, fileType: "Markdown", content })
+
+export const meetingSource = document("项目推进会原始记录_示例.md", `# 企业工作台项目推进会
+> 演示资料 · 2026 年 10 月 21 日，14:00–14:30。
+
+产品：首批聚焦制度查询、会议整理、项目周报和业务分析。周五前完成场景验收。
+前端：沉浸式三栏和产物预览已完成，周四补齐窄屏检查。
+数据：业务指标口径由数据组周四提供，历史样本需先脱敏。
+项目负责人：下周开始内部试用；真实系统接入单独评审，本轮不做。
+结论：本轮先交付前端演示；王晨负责场景验收，李宁负责响应式，陈曦负责指标说明。
+风险：真实接口权限尚未确定，不应影响本轮演示验收。`)
+
+export const meetingReport = document("项目推进会纪要与行动项.md", `# 项目推进会纪要
+> 演示数据 · 2026 年 10 月 21 日 · 基于示例会议记录整理。
+
+## 会议结论
+1. 首期覆盖制度查询、会议整理、项目周报与业务分析。
+2. 本轮交付可运行的前端演示，真实系统接入单独评审。
+3. 周五完成场景验收，下周启动内部试用。
+
+## 行动项
+| 事项 | 负责人（示例） | 截止时间 | 验收标准 |
+| --- | --- | --- | --- |
+| 完成四类场景验收 | 王晨 | 10 月 23 日 | 每类均可发起任务、查看过程与产物 |
+| 补齐窄屏检查 | 李宁 | 10 月 22 日 | 导航和产物面板在窄屏可用 |
+| 提供业务指标口径 | 陈曦 | 10 月 22 日 | 指标定义完整，历史样本已脱敏 |
+
+## 风险与依赖
+真实接口权限尚未确定。本轮通过示例数据验收；后续接入需明确授权范围和数据口径。
+
+## 下次同步
+验收后汇总试用反馈，并确认接口接入计划。`)
+
+export const weeklySource = document("项目任务清单_示例.md", `# 企业工作台项目任务清单
+> 演示数据 · 统计周期：2026 年 10 月 19–23 日。
+
+| 任务 | 状态 | 说明 |
+| --- | --- | --- |
+| 沉浸式工作台布局 | 已完成 | 导航、对话、产物三区 |
+| 四类办公场景 | 已完成 | 制度、会议、周报、分析 |
+| 产物预览 | 已完成 | 支持文档和表格内容 |
+| 响应式验收 | 进行中 | 计划 10 月 22 日完成 |
+| 场景验收 | 进行中 | 计划 10 月 23 日完成 |
+| 真实接口接入 | 待评审 | 待确认权限及指标口径 |`)
+
+export const weeklyReport = document("企业工作台项目周报.md", `# 企业工作台项目周报
+> 2026 年 10 月 19–23 日 · 截至 10 月 21 日。
+
+## 本周摘要
+已完成工作台基础布局、四类办公场景和产物预览。当前重点为响应式检查及场景验收，计划下周启动内部试用。
+
+## 关键进展
+| 工作项 | 状态 | 本周成果 |
+| --- | --- | --- |
+| 工作台布局 | 已完成 | 打通导航、对话与产物查看 |
+| 办公场景 | 已完成 | 覆盖制度、纪要、周报和分析 |
+| 产物预览 | 已完成 | 文档与表格可并排查看 |
+| 响应式检查 | 进行中 | 10 月 22 日完成 |
+| 场景验收 | 进行中 | 10 月 23 日完成 |
+
+## 风险与应对
+- **接口权限待定**：使用示例数据完成本期验收，正式接入单独评审。
+- **指标口径待确认**：数据组提供定义后再进行真实业务验证。
+
+## 下周计划
+1. 启动内部试用，收集任务完成率和使用反馈。
+2. 修复试用中的高频交互问题。
+3. 明确真实系统授权及接口接入范围。
+
+## 需要协同
+确认试用人员和验收标准；协调数据与权限负责人。`)
+
+export const businessReport = document("第三季度区域业务分析.md", `# 第三季度区域业务分析
+> 演示数据 · 所有数字均为虚构样本，不代表实际经营情况。收入单位：万元。
+
+## 指标明细
+| 区域 | Q2 收入 | Q3 收入 | 环比增长 | 增量贡献 |
+| --- | ---: | ---: | ---: | ---: |
+| 华东 | 1,200 | 1,440 | 20.0% | 60.0% |
+| 华南 | 800 | 880 | 10.0% | 20.0% |
+| 华北 | 1,000 | 1,080 | 8.0% | 20.0% |
+| 合计 | 3,000 | 3,400 | 13.3% | 100.0% |
+
+## 核心发现
+- 总收入由 3,000 增至 3,400 万元，增加 400 万元，环比增长约 13.3%。
+- 华东增加 240 万元，占总增量的 60%，是主要增长来源。
+- 华北增速为 8%，低于整体，建议进一步拆解客户、渠道和产品表现。
+
+## 计算口径
+环比增长 =（Q3 收入 − Q2 收入）÷ Q2 收入。
+增量贡献 = 区域收入增量 ÷ 总收入增量。
+百分比保留一位小数。
+
+## 下一步建议
+1. 拆解华东的客户及渠道结构，验证增长能否复制。
+2. 排查华北的线索转化与客户留存情况。
+3. 补充成本与利润数据后再评估资源投入。
+
+## 分析边界
+当前数据仅支持区域收入对比，无法据此推断增长原因、利润或未来业绩。`)
+
+export const onlineArtifacts = [
+  { type: "browser", title: "项目协作空间", url: "https://himate.example.com/projects/workbench", description: "企业工作台项目的协作文档与推进记录。" },
+  { type: "browser", provider: "feishu", title: "项目推进会纪要", url: "https://himate.feishu.cn/wiki/workbench-meeting", description: meetingReport.content },
+  { type: "browser", title: "项目进度看板", url: "https://himate.example.com/projects/workbench/status", description: "基础布局已完成，响应式检查和场景验收正在推进。" },
+] satisfies Extract<PanelView, { type: "browser" }>[]
+
+const officePreviewPages = {
+  minutes: ["/artifacts/minutes-1.webp"],
+  weekly: ["/artifacts/weekly-1.webp", "/artifacts/weekly-2.webp"],
+  analysis: ["/artifacts/analysis-1.webp"],
+} as const
+
+export function officeAttachment(title: string, asset: keyof typeof officePreviewPages, extension: string, size: number) {
+  const fileName = `${title}.${extension}`
+  const target: DocumentView = {
+    type: "file-preview", title, fileName, content: "",
+    asset: { download: `/artifacts/${asset}.${extension}`, preview: `/artifacts/${asset}.pdf`, pages: officePreviewPages[asset] },
+  }
+  return { id: asset, name: fileName, size, target }
+}
+
+export const expertMarketImage: ImageView = {
+  type: "image",
+  title: "经营分析专家横幅",
+  fileName: "经营分析专家横幅.webp",
+  src: "/generated-banners/expert-business.webp",
+  alt: "以薄荷绿玻璃质感绘制的经营趋势与柱状图",
+  fileType: "WebP",
+  demoDownload: true,
+}
+
+export const expertMarketVideo: VideoView = {
+  type: "video",
+  title: "专家市场预热视频",
+  fileName: "专家市场预热视频.mp4",
+  src: "/samples/expert-market-preview.mp4",
+  poster: "/samples/expert-market-poster.jpg",
+}

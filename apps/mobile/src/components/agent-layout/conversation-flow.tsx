@@ -1,11 +1,14 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import { Brain, Check, ChevronRight, Circle, Code2, Database, FileText, Globe2, Hammer, ListTodo, Plug, Puzzle, Search } from "lucide-react"
+import { Brain, Check, ChevronRight, Circle, Code2, Database, Download, FileText, Globe2, Hammer, ListTodo, Play, Plug, Puzzle, Search } from "lucide-react"
 
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
+import { Attachment, AttachmentAction, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
+import { downloadDocument } from "./artifact-download"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { fileTypeLabel, formatFileSize } from "./file-meta"
-import { contextIcons, type ContextType } from "./icon-registry"
+import { artifactIcons, fileArtifactIcon, contextIcons, type ContextType } from "./icon-registry"
 import { hasInlineTags, INLINE_TAG_CLASS, parseInlineTags } from "./inline-tag"
 import { CopyAction, FeedbackActions } from "./message-actions"
 import { MarkdownContent } from "./markdown-content"
@@ -311,22 +314,86 @@ function MessageAttachmentList({
 }) {
   if (!attachments?.length) return null
 
-  return <div className={cn("flex max-w-[85%] flex-wrap gap-2", align === "end" ? "justify-end" : "justify-start")}>
-    {attachments.map((file) => file.target?.type === "image" ? (
-      // HiMate 移动端：图片附件以 72px 缩略图呈现，点击用图片查看器打开
-      <button key={file.id} type="button" aria-label={`查看图片 ${file.name}`} className="size-18 overflow-hidden rounded-[10px] border" onClick={() => onOpenArtifact?.(file.target!)}>
-        <img src={file.target.src} alt={file.target.alt ?? file.name} className="size-full object-cover" />
-      </button>
-    ) : (
-      <Attachment key={file.id} className="w-60">
-        <AttachmentMedia><LibraryFileIcon fileName={file.name} /></AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>{file.name}</AttachmentTitle>
-          <AttachmentDescription>{fileTypeLabel(file.name)} · {formatFileSize(file.size)}</AttachmentDescription>
-        </AttachmentContent>
-        {file.target && onOpenArtifact && <AttachmentTrigger aria-label={`预览 ${file.name}`} onClick={() => onOpenArtifact(file.target!)} />}
-      </Attachment>
-    ))}
+  return <div className={cn("gap-2", align === "end" ? "flex max-w-[85%] flex-wrap justify-end" : "grid w-full grid-cols-2")}>
+    {attachments.map((file) => {
+      const target = file.target
+      if (align === "end" && target?.type === "image") {
+        return (
+          <button
+            key={file.id}
+            type="button"
+            aria-label={`查看图片 ${file.name}`}
+            className="size-18 shrink-0 cursor-zoom-in overflow-hidden rounded-[10px] focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={() => onOpenArtifact?.(target)}
+          >
+            <img src={target.src} alt={target.alt ?? file.name} className="block size-full object-cover" loading="lazy" />
+          </button>
+        )
+      }
+      if (align === "start" && (target?.type === "image" || target?.type === "video")) {
+        const video = target.type === "video"
+        return (
+          <div key={file.id} className="group/media relative min-w-0">
+            <button
+              type="button"
+              className={cn("relative block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:outline-2 focus-visible:outline-ring", video ? "cursor-pointer" : "cursor-zoom-in")}
+              aria-label={`${video ? "播放" : "查看图片"} ${target.title}`}
+              onClick={() => onOpenArtifact?.(target)}
+            >
+              <img
+                src={video ? target.poster : target.src}
+                alt={video ? "" : target.alt ?? target.title}
+                className="block size-full object-cover"
+                loading="lazy"
+              />
+              <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 grid place-items-center transition-colors motion-reduce:transition-none", video ? "bg-black/15 group-hover/media:bg-black/25" : "bg-transparent group-hover/media:bg-black/15 group-has-[:focus-visible]/media:bg-black/15")}>
+                {video && <span className="grid size-11 place-items-center rounded-full bg-black/60 text-white"><Play className="ml-0.5 size-5 fill-current" /></span>}
+              </span>
+            </button>
+            <Tooltip>
+              <TooltipTrigger render={
+                <button
+                  type="button"
+                  aria-label={`下载 ${file.name}`}
+                  onClick={() => {
+                    if (target.type === "image" && !target.demoDownload) {
+                      const link = document.createElement("a")
+                      link.href = target.src
+                      link.download = target.fileName
+                      link.click()
+                    } else toast.info("媒体下载为演示操作")
+                  }}
+                  className="pointer-events-none absolute right-2 bottom-2 grid size-8 cursor-pointer place-items-center rounded-full bg-black/65 text-white opacity-0 transition-opacity group-hover/media:pointer-events-auto group-hover/media:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-white motion-reduce:transition-none [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+                />
+              }><Download className="size-4" /></TooltipTrigger>
+              <TooltipContent side="top">下载</TooltipContent>
+            </Tooltip>
+          </div>
+        )
+      }
+      const online = target?.type === "browser"
+      const ArtifactIcon = online
+        ? target.provider === "feishu" ? artifactIcons.feishu : artifactIcons.online
+        : fileArtifactIcon(target?.type === "file-preview" ? target.fileName : file.name)
+      const description = online
+        ? target.provider === "feishu" ? "飞书文档" : "链接"
+        : align === "end"
+          ? `${fileTypeLabel(file.name)} · ${formatFileSize(file.size)}`
+          : formatFileSize(file.size)
+      return (
+        <Attachment key={file.id} className={align === "start" ? "col-span-2 w-full flex-nowrap focus-within:ring-0 has-[:focus-visible]:ring-2" : "w-60"}>
+          <AttachmentMedia className={align === "start" ? (online ? "bg-info/10 text-info" : "bg-foreground/5") : undefined}>
+            {align === "end" ? <LibraryFileIcon fileName={file.name} /> : <ArtifactIcon className="size-5" />}
+          </AttachmentMedia>
+          <AttachmentContent>
+            <AttachmentTitle>{online ? target.title : file.name}</AttachmentTitle>
+            <AttachmentDescription>{description}</AttachmentDescription>
+          </AttachmentContent>
+          {align === "start" && file.target?.type === "file-preview" && <Tooltip><TooltipTrigger render={<AttachmentAction size="icon-sm" className="relative z-20 shrink-0" aria-label={`下载 ${file.name}`} onClick={() => { if (file.target?.type === "file-preview") downloadDocument(file.target) }}><Download /></AttachmentAction>} /><TooltipContent>下载</TooltipContent></Tooltip>}
+          {file.target && onOpenArtifact && <AttachmentTrigger aria-label={`预览 ${file.name}`} onClick={() => onOpenArtifact(file.target!)} />}
+        </Attachment>
+      )
+    })}
   </div>
 }
 

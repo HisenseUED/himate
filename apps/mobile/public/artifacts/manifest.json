@@ -1,0 +1,45 @@
+{
+  "source": "Office 原件来自桌面端本地演示素材。PDF 使用可用的中文字体从原件导出（Excel 每张表一页），再渲染为 WebP。",
+  "assets": [
+    {
+      "file": "analysis-1.webp",
+      "bytes": 16878
+    },
+    {
+      "file": "analysis.pdf",
+      "bytes": 16964
+    },
+    {
+      "file": "analysis.xlsx",
+      "bytes": 5109
+    },
+    {
+      "file": "minutes-1.webp",
+      "bytes": 68970
+    },
+    {
+      "file": "minutes.docx",
+      "bytes": 11651
+    },
+    {
+      "file": "minutes.pdf",
+      "bytes": 70000
+    },
+    {
+      "file": "weekly-1.webp",
+      "bytes": 52688
+    },
+    {
+      "file": "weekly-2.webp",
+      "bytes": 66350
+    },
+    {
+      "file": "weekly.pdf",
+      "bytes": 93777
+    },
+    {
+      "file": "weekly.pptx",
+      "bytes": 29698
+    }
+  ]
+}

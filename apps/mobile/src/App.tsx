@@ -19,6 +19,10 @@ const initialPinnedConversations = [
   { id: "pinned-1", title: "如果用一个符号元素形容报表，应该用什么最形象" },
 ];
 const initialConversations = [
+  { id: "expert-market-promo", title: "专家市场上线 · 宣传素材" },
+  { id: "weekly", title: "企业工作台项目周报" },
+  { id: "meeting", title: "项目推进会 · 纪要与行动项" },
+  { id: "business", title: "第三季度区域业务分析" },
   { id: "chat-1", title: "帮我写个行业调研报告吧" },
   { id: "chat-2", title: "你能读取飞书文档吗？", loading: true },
   {

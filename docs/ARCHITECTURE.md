@@ -106,14 +106,15 @@ AgentShell持有页面选择、scheduledExpertIds（默认企业hr / travel，�
 App.tsx → AgentShell（会话列表、共用抽屉、深浅色、产物生命周期、homeVisible）
   ├─ renderHome → WorkbenchHome（.mobile-app 浅色首页，输入框 → 新对话，历史 → 抽屉）
   ├─ ChatWorkspace → NewConversationPage / ConversationPage（无页内返回按钮）
-  └─ ArtifactPanel（<740px 全屏）/ ImageViewer
+  └─ ArtifactPanel（移动端全屏）/ MediaViewer（ImageViewer / VideoPlayer）
 ```
 
 | 任务 | 入口（`components/agent-layout/`） |
 | --- | --- |
 | 身份、抽屉导航、欢迎语与推荐 | `app-config.ts` |
 | 剧本与触发词 | `conversation-data.ts`、`scenes.ts`；初始会话列表在 `App.tsx` |
-| 产物内容 | `panel-data.ts`（示例图片在 `public/samples/`） |
+| 制品内容与资源 | `panel-data.ts`；媒体在 `public/samples/`，Office 原件及预览在 `public/artifacts/` |
+| 制品卡片、面板与下载 | `conversation-flow.tsx`、`artifact-panel.tsx`、`panel-registry.ts`、`panel-containers.tsx`、`artifact-download.ts` |
 | 头像与图标映射 | `resource-visuals.tsx`、`icon-registry.ts` |
 | 首页与 Agent 页切换、返回 | `agent-shell.tsx`、`chat-workspace.tsx` |
 | 移动端专家列表页、轮播、详情 | `expert-page.tsx`、`expert-recommendation-banner.tsx`；名单状态在 `agent-shell.tsx`，经 `expert-context.ts` 供 Composer 读取 |
@@ -122,5 +123,7 @@ App.tsx → AgentShell（会话列表、共用抽屉、深浅色、产物生命�
 | 移动端 Composer（新对话页与对话页共用） | `mobile-composer.tsx`；接入在 `new-conversation-page.tsx`、`conversation-section.tsx`。模板 `composer.tsx` 只保留类型与 PC 实现，移动端不渲染 |
 
 主题：`index.css` 引入 `agent-ui/immersive/theme.css`（Token 写在 `:root` / `.dark`），首页与宿主壳在 `.mobile-app` / `.host-preview` 上重新声明浅色 Token。移动 gate：lint → `check:scripts`（模板剧本校验）→ `check:tokens` → TypeScript + 构建。边界见 [ADR 0008](decisions/0008-mobile-agent-mode-template.md)。
+
+移动制品类型由 `agent-ui/immersive/contracts.ts` 统一定义，`panel-types.ts` 提供单面板切换时的制品标识。Office 预览和源文件使用独立地址，系统链接的历史保留在各自容器内。面板和媒体的打开、关闭及切换会话清理由 AgentShell 管理。见 [ADR 0014](decisions/0014-mobile-artifact-preview.md)。
 
 尺寸缩放：产品页面以 402px 为基准等比缩放。`vite.config.ts` 内联 PostCSS 插件在构建 / 开发时把 CSS 声明中的 px 换成 rem（≤1px 与媒体查询除外），`main.tsx` 只在 `preview=web` 时给 html 加 `design-scale`（根字号 min(100vw,480px)/402×16），行内样式尺寸经 `src/lib/design-scale.ts` 的 `rem()` 输出。未新增依赖，见 [ADR 0012](decisions/0012-mobile-proportional-scaling.md)。

@@ -21,8 +21,9 @@ import { matchTrigger } from "@/agent-ui/script-engine/match"
 import type { ImmersiveAgentAppProps, ImmersiveConversationMeta, ImmersiveConversationScene, MessageAttachment } from "@/agent-ui/immersive/contracts"
 import { splitSentContext } from "./message-context"
 import { ImageViewer } from "./image-viewer"
+import { VideoPlayer } from "./video-player"
 import { embeddedInHost, HOST_BACK, isHostBridgeMessage, readStoredDarkMode, reportBackState, reportTabBar, THEME } from "@/preview/host-bridge"
-import { panelViewKey, type ArtifactTarget, type ImageView, type PanelTab, type PanelView } from "./panel-types"
+import { type ArtifactTarget, type MediaView, type PanelView } from "./panel-types"
 import { rem } from "@/lib/design-scale"
 
 const SIDEBAR_WIDTH = 240
@@ -95,10 +96,9 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const [summonedExpert, setSummonedExpert] = useState<{ name: string; key: number } | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
-  const [panelTabs, setPanelTabs] = useState<PanelTab[]>([])
-  const [activePanelTabId, setActivePanelTabId] = useState<string | null>(null)
+  const [panelView, setPanelView] = useState<PanelView | null>(null)
   const [panelFullscreenRequested, setPanelFullscreenRequested] = useState(false)
-  const [imageView, setImageView] = useState<ImageView | null>(null)
+  const [mediaView, setMediaView] = useState<MediaView | null>(null)
   const [panelWidth, setPanelWidth] = useState<number | null>(null)
   const [isResizing, setIsResizing] = useState(false)
   const [panelVisible, setPanelVisible] = useState(false)
@@ -109,9 +109,12 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const below660 = useMediaQuery("(max-width: 659px)")
   const below740 = useMediaQuery("(max-width: 739px)")
   const below980 = useMediaQuery("(max-width: 979px)")
-  const panelOpen = panelTabs.length > 0
-  const sidebarDocked = sidebarOpen && (panelOpen ? !below980 : !below660)
-  const panelFullscreen = panelOpen && (below740 || panelFullscreenRequested)
+  const panelOpen = Boolean(panelView)
+  const mobileLayout = Boolean(renderHome)
+  const useDrawer = mobileLayout || (panelOpen ? below980 : below660)
+  const forceFullscreen = mobileLayout || below740
+  const sidebarDocked = sidebarOpen && !useDrawer
+  const panelFullscreen = panelOpen && (forceFullscreen || panelFullscreenRequested)
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode)
@@ -167,48 +170,22 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
 
   /** 执行 Badge 的统一入口：图片走蒙层查看器，其余产物进独立面板容器 */
   const openArtifact = (target: ArtifactTarget) => {
-    if (target.type === "image") setImageView(target)
+    if (target.type === "image" || target.type === "video") setMediaView(target)
     else openPanel(target)
   }
 
-  /** 打开一个容器：已存在同一容器时只切换 Tab，否则新增 Tab */
   const openPanel = (view: PanelView) => {
     cancelPanelClose()
     if (!panelOpen) setPanelWidth(null)
     setPanelVisible(true)
-    const key = panelViewKey(view)
-    const existing = panelTabs.find((tab) => panelViewKey(tab) === key)
-    if (existing) {
-      setActivePanelTabId(existing.id)
-      return
-    }
-    const tab: PanelTab = { ...view, id: `panel-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` }
-    setPanelTabs((tabs) => [...tabs, tab])
-    setActivePanelTabId(tab.id)
-  }
-
-  /** 在当前容器内跳转（例如检索结果 → 浏览器），不新开 Tab */
-  const navigatePanel = (view: PanelView) => {
-    setPanelTabs((tabs) => tabs.map((tab) => tab.id === activePanelTabId ? { ...view, id: tab.id } : tab))
-  }
-
-  const closePanelTab = (id: string) => {
-    const index = panelTabs.findIndex((tab) => tab.id === id)
-    const next = panelTabs.filter((tab) => tab.id !== id)
-    if (next.length === 0) {
-      closePanel()
-      return
-    }
-    setPanelTabs(next)
-    if (id === activePanelTabId) setActivePanelTabId(next[Math.min(index, next.length - 1)]?.id ?? null)
+    setPanelView(view)
   }
 
   const closePanel = (immediate = false) => {
     cancelPanelClose()
     setPanelVisible(false)
     const clearPanel = () => {
-      setPanelTabs([])
-      setActivePanelTabId(null)
+      setPanelView(null)
       setPanelFullscreenRequested(false)
       panelCloseTimer.current = null
     }
@@ -229,22 +206,25 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     setExpertsVisible(false)
     setSummonedExpert(null)
     setActiveConversation(conversation)
+    setMediaView(null)
     closePanel(true)
     if (conversation) setReadConversationIds((ids) => new Set(ids).add(conversation.id))
   }
 
   const openSidebar = () => {
-    if (panelOpen ? below980 : below660) setSidebarDrawerOpen(true)
+    if (useDrawer) setSidebarDrawerOpen(true)
     else setSidebarOpen(true)
   }
   /** 回到工作台首页：产物只属于对话，返回时一并收起。 */
   const backToHome = () => {
+    setMediaView(null)
     closePanel(true)
     setExpertsVisible(false)
     setHomeVisible(true)
   }
   /** 打开专家列表页：记住来源（首页 / Agent 页），宿主返回时回到来源页 */
   const openExperts = () => {
+    setMediaView(null)
     closePanel(true)
     setSidebarDrawerOpen(false)
     setExpertsReturnToHome(homeVisible)
@@ -297,13 +277,13 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const installedIdSet = new Set(installedExpertIds(scheduledExpertIds, expertCatalog))
   const installedExperts = expertCatalog.filter((expert) => installedIdSet.has(expert.id))
   /**
-   * 宿主 header 返回：先关最上层（图片查看器 → 产物面板 → 抽屉），再从 Agent 页回到首页。
+   * 宿主 header 返回：先关最上层（媒体查看器 → 制品面板 → 抽屉），再从 Agent 页回到首页。
    * 首页本身没有可返回层级，交给宿主处理。
    */
-  const canGoBack = Boolean(imageView) || panelOpen || sidebarDrawerOpen || expertsVisible || (Boolean(renderHome) && !homeVisible)
+  const canGoBack = Boolean(mediaView) || panelOpen || sidebarDrawerOpen || expertsVisible || (Boolean(renderHome) && !homeVisible)
   const backRef = useRef<() => void>(() => {})
   backRef.current = () => {
-    if (imageView) setImageView(null)
+    if (mediaView) setMediaView(null)
     else if (panelOpen) closePanel()
     else if (sidebarDrawerOpen) setSidebarDrawerOpen(false)
     else if (expertsVisible) closeExperts()
@@ -334,14 +314,11 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     item.waitingForReply || item.approvalStatus === "pending" || Boolean(item.unread && !readConversationIds.has(item.id)),
   )
   const panelProps = {
-    tabs: panelTabs,
-    activeTabId: activePanelTabId ?? panelTabs[0]?.id ?? "",
-    onSelectTab: setActivePanelTabId,
-    onCloseTab: closePanelTab,
+    view: panelView,
     onClose: closePanel,
-    onNavigate: navigatePanel,
-    // 窄屏下面板强制全屏，没有非全屏形态可切，因此不提供切换入口
-    onToggleFullscreen: below740 ? undefined : () => setPanelFullscreenRequested((value) => !value),
+    onNavigate: openPanel,
+    // 移动布局和窄屏直接使用全屏面板。
+    onToggleFullscreen: forceFullscreen ? undefined : () => setPanelFullscreenRequested((value) => !value),
   }
 
   const startResizing = useCallback((event: React.PointerEvent) => {
@@ -377,7 +354,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     <NavAttentionContext value={hasAttention}>
     <TooltipProvider delay={150}>
       <SidebarProvider
-        className="h-dvh min-h-0 min-w-0 overflow-hidden bg-background-mobile min-[660px]:min-w-[420px] md:bg-sidebar"
+        className={cn("h-dvh min-h-0 min-w-0 overflow-hidden bg-background-mobile", mobileLayout ? "mx-auto max-w-(--mobile-design-width)" : "min-[660px]:min-w-[420px] md:bg-sidebar")}
         style={{ "--sidebar-width": rem(SIDEBAR_WIDTH) } as React.CSSProperties}
       >
         <main
@@ -387,7 +364,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
             isResizing && "cursor-col-resize select-none",
           )}
         >
-        {!((panelOpen ? below980 : below660)) && (
+        {!useDrawer && (
           <div
             aria-hidden={!sidebarOpen}
             className={cn(
@@ -589,7 +566,8 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           </DialogContent>
         </Dialog>
         {/* 用 src 作为挂载 key，切换图片时自然回到默认缩放 */}
-        {imageView && <ImageViewer key={imageView.src} view={imageView} onClose={() => setImageView(null)} />}
+        {mediaView?.type === "image" && <ImageViewer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
+        {mediaView?.type === "video" && <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
         </main>
       </SidebarProvider>
     </TooltipProvider>
