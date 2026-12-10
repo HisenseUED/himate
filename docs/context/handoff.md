@@ -312,3 +312,5 @@ panel-containers.tsx隐藏文件格式文字，预览正文去掉外部padding /
 2026-12-10：桌面图片与视频产出缩略图缩至 160px。Chrome 验证 160×160、媒体预览和 72px 用户参考图，npm run gate 与 git diff --check 通过。
 
 2026-12-10：本次 Git 同步范围为 12 月 9–10 日桌面端对话与制品改动、配套样例和文档。开发核对见 [飞书版本改动范围与验收清单](https://hisense.feishu.cn/docx/J3pNdffWNoJOkvxQwNLcaAmynpc)。提交前根 npm run gate 通过。
+
+2026-12-10：恢复桌面图片全屏查看器旋转，点击顺时针 90°，横竖方向自动适配。Chrome 验证按钮提示、四次旋转完整显示与缩放，npm run gate 与 git diff --check 通过。
