@@ -19,13 +19,16 @@ import { matchTrigger } from "@/agent-ui/script-engine/match"
 import type { ImmersiveAgentAppProps, ImmersiveConversationMeta, ImmersiveConversationScene, MessageAttachment } from "@/agent-ui/immersive/contracts"
 import { formatTimestamp } from "@/agent-ui/immersive/contracts"
 import { splitSentContext } from "./message-context"
+import { VideoPlayer } from "./video-player"
 import { ImageViewer } from "./image-viewer"
-import { panelViewKey, type ArtifactTarget, type ImageView, type PanelTab, type PanelView } from "./panel-types"
+import { panelViewKey, type ArtifactTarget, type MediaView, type PanelTab, type PanelView } from "./panel-types"
 
 const SIDEBAR_WIDTH = 240
 const SIDEBAR_RAIL_WIDTH = 52
 const PANEL_MIN_WIDTH = 320
 const CHAT_MIN_WIDTH = 420
+const PANEL_WITH_RAIL_MIN_WIDTH = SIDEBAR_RAIL_WIDTH + CHAT_MIN_WIDTH + PANEL_MIN_WIDTH
+const PANEL_WITH_SIDEBAR_MIN_WIDTH = SIDEBAR_WIDTH + CHAT_MIN_WIDTH + PANEL_MIN_WIDTH
 
 /**
  * 审批态由场景末轮派生：末轮 `awaitingApproval` 即为「待批准」。
@@ -88,25 +91,45 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const [darkMode, setDarkMode] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
+  const [desktopOverlayOpen, setDesktopOverlayOpen] = useState(false)
   const [panelTabs, setPanelTabs] = useState<PanelTab[]>([])
   const [activePanelTabId, setActivePanelTabId] = useState<string | null>(null)
   const [panelFullscreenRequested, setPanelFullscreenRequested] = useState(false)
-  const [imageView, setImageView] = useState<ImageView | null>(null)
+  const [mediaView, setMediaView] = useState<MediaView | null>(null)
   const [panelWidth, setPanelWidth] = useState<number | null>(null)
   const [isResizing, setIsResizing] = useState(false)
   const [panelVisible, setPanelVisible] = useState(false)
   const shellRef = useRef<HTMLDivElement>(null)
+  const desktopOverlayRef = useRef<HTMLDivElement>(null)
   const drawerTouchStart = useRef<number | null>(null)
   const panelCloseTimer = useRef<ReturnType<typeof window.setTimeout> | null>(null)
 
   const below660 = useMediaQuery("(max-width: 659px)")
-  const below740 = useMediaQuery("(max-width: 739px)")
-  const below980 = useMediaQuery("(max-width: 979px)")
+  const belowPanelMinimum = useMediaQuery(`(width < ${PANEL_WITH_RAIL_MIN_WIDTH}px)`)
+  const belowExpandedMinimum = useMediaQuery(`(width < ${PANEL_WITH_SIDEBAR_MIN_WIDTH}px)`)
   const panelOpen = panelTabs.length > 0
-  // 桌面导航常驻：展开为 240px 完整侧栏，收起为 52px 图标栏；只在窄屏（或产物面板挤占空间时）退为抽屉。
-  const sidebarDocked = panelOpen ? !below980 : !below660
-  const sidebarSpace = sidebarDocked ? (sidebarOpen ? SIDEBAR_WIDTH : SIDEBAR_RAIL_WIDTH) : 0
-  const panelFullscreen = panelOpen && (below740 || panelFullscreenRequested)
+  const panelFullscreen = panelOpen && (belowPanelMinimum || panelFullscreenRequested)
+  const sidebarDocked = !below660
+  const desktopSidebarConstrained = sidebarDocked && panelOpen && !panelFullscreen && belowExpandedMinimum
+  const sidebarExpanded = sidebarOpen && !desktopSidebarConstrained
+  const sidebarOverlay = desktopSidebarConstrained && desktopOverlayOpen
+  const mobileDrawer = below660 && sidebarDrawerOpen
+  const sidebarSpace = sidebarDocked ? (sidebarExpanded ? SIDEBAR_WIDTH : SIDEBAR_RAIL_WIDTH) : 0
+
+  const openSidebar = () => {
+    if (below660) setSidebarDrawerOpen(true)
+    else if (desktopSidebarConstrained) setDesktopOverlayOpen(true)
+    else setSidebarOpen(true)
+  }
+
+  useEffect(() => {
+    if (!sidebarOverlay) return
+    const trigger = document.activeElement
+    desktopOverlayRef.current?.querySelector<HTMLButtonElement>('button[aria-label="收起导航"]')?.focus()
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
+    }
+  }, [sidebarOverlay])
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode)
@@ -161,7 +184,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
 
   /** 执行 Badge 的统一入口：图片走蒙层查看器，其余产物进独立面板容器 */
   const openArtifact = (target: ArtifactTarget) => {
-    if (target.type === "image") setImageView(target)
+    if (target.type === "image" || target.type === "video") setMediaView(target)
     else openPanel(target)
   }
 
@@ -183,6 +206,10 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
 
   /** 在当前容器内跳转（例如检索结果 → 浏览器），不新开 Tab */
   const navigatePanel = (view: PanelView) => {
+    if (view.type === "browser" && view.provider === "feishu") {
+      openPanel(view)
+      return
+    }
     setPanelTabs((tabs) => tabs.map((tab) => tab.id === activePanelTabId ? { ...view, id: tab.id } : tab))
   }
 
@@ -198,6 +225,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   }
 
   const closePanel = (immediate = false) => {
+    setDesktopOverlayOpen(false)
     cancelPanelClose()
     setPanelVisible(false)
     const clearPanel = () => {
@@ -222,8 +250,9 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     setPage("chat")
     setHomeExpert(null)
     setActiveConversation(conversation)
-    setImageView(null)
+    setMediaView(null)
     setSidebarDrawerOpen(false)
+    setDesktopOverlayOpen(false)
     closePanel(true)
     if (conversation) setReadConversationIds((ids) => new Set(ids).add(conversation.id))
   }
@@ -231,7 +260,8 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const openExpertDirectory = () => {
     setPage("experts")
     setSidebarDrawerOpen(false)
-    setImageView(null)
+    setDesktopOverlayOpen(false)
+    setMediaView(null)
     closePanel(true)
   }
 
@@ -281,7 +311,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     onClose: closePanel,
     onNavigate: navigatePanel,
     // 窄屏下面板强制全屏，没有非全屏形态可切，因此不提供切换入口
-    onToggleFullscreen: below740 ? undefined : () => setPanelFullscreenRequested((value) => !value),
+    onToggleFullscreen: belowPanelMinimum ? undefined : () => setPanelFullscreenRequested((value) => !value),
   }
 
   // Composer「添加 → 专家」只列已安装专家（含企业默认），随安装 / 删除实时变化。
@@ -350,14 +380,14 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
         >
         {sidebarDocked && (
           <div
-            aria-hidden={panelFullscreen || sidebarDrawerOpen || undefined}
-            inert={panelFullscreen || sidebarDrawerOpen || undefined}
+            aria-hidden={panelFullscreen || mobileDrawer || sidebarOverlay || undefined}
+            inert={panelFullscreen || mobileDrawer || sidebarOverlay || undefined}
             className={cn(
               "shrink-0 overflow-hidden transition-[width] duration-200 ease-out motion-reduce:transition-none",
-              sidebarOpen ? "w-60" : "w-13",
+              sidebarExpanded ? "w-60" : "w-13",
             )}
           >
-            {sidebarOpen ? (
+            {sidebarExpanded ? (
               <AgentSidebar
                 {...dockedSidebarProps}
                 onCollapse={() => setSidebarOpen(false)}
@@ -366,7 +396,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
             ) : (
               <AgentSidebarRail
                 {...dockedSidebarProps}
-                onExpand={() => setSidebarOpen(true)}
+                onExpand={openSidebar}
                 className="animate-in fade-in-0 duration-200 motion-reduce:animate-none"
               />
             )}
@@ -374,11 +404,11 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
         )}
 
         <div
-          inert={panelFullscreen || sidebarDrawerOpen || undefined}
-          aria-hidden={panelFullscreen || sidebarDrawerOpen || undefined}
+          inert={panelFullscreen || mobileDrawer || sidebarOverlay || undefined}
+          aria-hidden={panelFullscreen || mobileDrawer || sidebarOverlay || undefined}
           className={cn(
             "flex min-w-0 flex-1 transition-transform duration-200 ease-out",
-            sidebarDrawerOpen && !panelFullscreen && "translate-x-80",
+            mobileDrawer && !panelFullscreen && "translate-x-80",
           )}
         >
           {page === "experts" ? <ExpertPage
@@ -386,7 +416,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
             permissionOf={expertPermission}
             onRequestPermission={requestExpertPermission}
             isSidebarDocked={sidebarDocked}
-            onOpenSidebar={() => { if (below660) setSidebarDrawerOpen(true); else setSidebarOpen(true) }}
+            onOpenSidebar={openSidebar}
             onAdd={addExpertToSchedule}
             onRemove={(id) => setScheduledExpertIds((ids) => removeScheduledExpert(ids, id, expertCatalog))}
             onSummon={summonExpert}
@@ -410,10 +440,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
             activeConversationPinned={activeConversationPinned}
             onOpenArtifact={openArtifact}
             onApprovalStatusChange={updateApprovalStatus}
-            onOpenSidebar={() => {
-              if (panelOpen ? below980 : below660) setSidebarDrawerOpen(true)
-              else setSidebarOpen(true)
-            }}
+            onOpenSidebar={openSidebar}
             onStartConversation={(message, context) => {
               const { attachments, content, expert: manualExpert } = splitSentContext(message, context)
               const expert = resolveDelegatedExpert(content, manualExpert, scheduledExpertIds, expertCatalog)
@@ -470,7 +497,24 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           )}
         </div>
 
-        {sidebarDrawerOpen && !panelFullscreen && (
+        {sidebarOverlay && (
+          <div ref={desktopOverlayRef} className="absolute inset-0 z-40 flex" onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.defaultPrevented) setDesktopOverlayOpen(false)
+          }}>
+            <AgentSidebar
+              {...dockedSidebarProps}
+              onCollapse={() => setDesktopOverlayOpen(false)}
+              className="w-60 shadow-2xl"
+            />
+            <button
+              aria-label="关闭导航浮层"
+              className="flex-1 bg-foreground/20"
+              onClick={() => setDesktopOverlayOpen(false)}
+            />
+          </div>
+        )}
+
+        {mobileDrawer && !panelFullscreen && (
           <div
             className="absolute inset-0 z-40 flex"
             onPointerDown={(event) => {
@@ -556,7 +600,8 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           </DialogContent>
         </Dialog>
         {/* 用 src 作为挂载 key，切换图片时自然回到默认缩放 */}
-        {imageView && <ImageViewer key={imageView.src} view={imageView} onClose={() => setImageView(null)} />}
+        {mediaView?.type === "image" && <ImageViewer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
+        {mediaView?.type === "video" && <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
         </main>
       </SidebarProvider>
     </TooltipProvider>

@@ -6,13 +6,17 @@ import {
   ChartNoAxesCombined,
   Bot,
   CalendarClock,
+  File,
   FileText,
+  Globe,
   FolderOpen,
   House,
   GraduationCap,
   MessageSquareText,
   Plug,
+  Presentation,
   Puzzle,
+  TableProperties,
   type LucideIcon,
 } from "lucide-react"
 
@@ -23,6 +27,15 @@ export type ContextType =
   | "专家"
   | "技能"
   | "连接器"
+
+export const artifactIcons = { online: Globe, feishu: FileText, file: File }
+
+export function fileArtifactIcon(fileName: string): LucideIcon {
+  if (/\.(doc|docx|docm|dot|dotx|dotm)$/i.test(fileName)) return FileText
+  if (/\.(xls|xlsx|xlsm|xlsb|xlt|xltx|xltm|csv|tsv)$/i.test(fileName)) return TableProperties
+  if (/\.(ppt|pptx|pptm|pps|ppsx|ppsm|pot|potx|potm)$/i.test(fileName)) return Presentation
+  return artifactIcons.file
+}
 
 export const navigationIcons = {
   newConversation: House,

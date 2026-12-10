@@ -1,6 +1,6 @@
 import type { FollowUpSuggestionsPayload } from "@/agent-ui/conversation"
 import { matchTrigger } from "@/agent-ui/script-engine/match"
-import { businessReport, meetingReport, meetingSource, policyReport, policySource, weeklyReport, weeklySource } from "./panel-data"
+import { expertMarketImage, expertMarketVideo, onlineArtifacts, officeAttachment, businessReport, meetingReport, meetingSource, policyReport, policySource, weeklyReport, weeklySource } from "./panel-data"
 import type { ArtifactTarget } from "./panel-types"
 
 export type ExecutionStatus = "completed" | "running" | "waiting"
@@ -170,7 +170,7 @@ export const conversationScenes: Record<string, ConversationScene> = {
       step("meeting-extract", "提取结论、负责人和截止时间", "识别出 3 项会议结论；结论段明确了王晨、李宁、陈曦 3 位负责人，「周四」「周五」按会议日期换算为 10 月 22 日、10 月 23 日。真实接口权限未定，单列为风险。"),
       step("meeting-deliver", "生成会议纪要与行动项", "按会议结论、行动项、风险与依赖、下次同步四部分生成纪要，并为每个行动项补充验收标准。", meetingReport),
     ] },
-    assistant: { content: "项目推进会纪要已整理完成：**本轮交付前端演示，周五完成场景验收，下周启动内部试用**。\n\n已提取 3 项行动项，分别对应场景验收、窄屏检查和业务指标口径；负责人、截止时间及验收标准见下方纪要。内容来自示例会议记录。", timestamp: "10月21日 14:30", attachments: [{ id: "meeting-result", name: meetingReport.fileName, size: 3200, target: meetingReport }] },
+    assistant: { content: "项目推进会纪要已整理完成：**本轮交付前端演示，周五完成场景验收，下周启动内部试用**。\n\n已提取 3 项行动项，分别对应场景验收、窄屏检查和业务指标口径；负责人、截止时间及验收标准见下方纪要。内容来自示例会议记录。", timestamp: "10月21日 14:30", attachments: [{ id: "meeting-result", name: meetingReport.fileName, size: 3200, target: meetingReport }, officeAttachment("项目推进会纪要", "minutes", "docx", 11651), { id: "online-1", name: onlineArtifacts[1].title, size: 0, target: onlineArtifacts[1] }] },
     productBlock: followUps("meeting", ["提炼会议行动项，按负责人整理", "生成项目周报，汇总进展、风险与计划"]),
   }] },
   "weekly": { trigger: { type: "keyword", patterns: ["项目周报", "生成周报", "周报摘要", "本周工作", "本周项目"] }, turns: [{
@@ -181,7 +181,7 @@ export const conversationScenes: Record<string, ConversationScene> = {
       step("weekly-group", "归纳已完成事项、风险与协同需求", "6 项任务中 3 项已完成、2 项进行中、1 项待评审；接口权限与指标口径归为风险，试用人员和验收标准归为需要协同的事项。"),
       step("weekly-deliver", "生成项目周报草稿", "按本周摘要、关键进展、风险与应对、下周计划、需要协同五部分生成周报，进度截至 10 月 21 日。", weeklyReport),
     ] },
-    assistant: { content: "周报草稿已生成。**基础布局、四类场景和产物预览已完成**，响应式检查及场景验收正在推进。\n\n主要依赖为接口权限和业务指标口径；下周计划启动内部试用。完整周报包含进展表、风险应对与协同事项，基于示例项目资料整理。", timestamp: "10月21日 16:10", attachments: [{ id: "weekly-result", name: weeklyReport.fileName, size: 3600, target: weeklyReport }] },
+    assistant: { content: "周报草稿已生成。**基础布局、四类场景和产物预览已完成**，响应式检查及场景验收正在推进。\n\n主要依赖为接口权限和业务指标口径；下周计划启动内部试用。完整周报包含进展表、风险应对与协同事项，基于示例项目资料整理。", timestamp: "10月21日 16:10", attachments: [{ id: "weekly-result", name: weeklyReport.fileName, size: 3600, target: weeklyReport }, officeAttachment("企业工作台项目周报", "weekly", "pptx", 29698), { id: "online-0", name: onlineArtifacts[0].title, size: 0, target: onlineArtifacts[0] }] },
     productBlock: followUps("weekly", ["提炼周报摘要，面向管理层汇报", "整理会议纪要，提炼结论和行动项"]),
   }] },
   "business": { trigger: { type: "keyword", patterns: ["业务数据", "区域业务", "业务指标", "增长机会"] }, turns: [{
@@ -192,8 +192,41 @@ export const conversationScenes: Record<string, ConversationScene> = {
       step("business-calculate", "计算区域环比与增量贡献", "总收入由 3,000 增至 3,400 万元，环比增长 13.3%。华东增长 20.0%，贡献 60% 增量；华南增长 10.0%、华北增长 8.0%，各贡献 20%。"),
       step("business-deliver", "生成分析结论与指标表格", "输出指标明细、核心发现、计算口径和下一步建议，并注明当前数据不能推断增长原因或利润。", businessReport),
     ] },
-    assistant: { content: "示例数据中，Q3 总收入为 **3,400 万元，环比增长 13.3%**。华东贡献了 **60% 的收入增量**，是主要增长来源。\n\n建议进一步拆解华东的渠道结构，并排查华北的转化与留存情况。当前只有收入数据，不能据此判断增长原因或利润表现。完整指标与计算口径见分析报告。", timestamp: "10月21日 17:00", attachments: [{ id: "business-result", name: businessReport.fileName, size: 3400, target: businessReport }] },
+    assistant: { content: "示例数据中，Q3 总收入为 **3,400 万元，环比增长 13.3%**。华东贡献了 **60% 的收入增量**，是主要增长来源。\n\n建议进一步拆解华东的渠道结构，并排查华北的转化与留存情况。当前只有收入数据，不能据此判断增长原因或利润表现。完整指标与计算口径见分析报告。", timestamp: "10月21日 17:00", attachments: [{ id: "business-result", name: businessReport.fileName, size: 3400, target: businessReport }, officeAttachment("第三季度区域指标", "analysis", "xlsx", 5109)] },
     productBlock: followUps("business", ["对比区域业务指标，说明增长差异", "生成项目周报，汇总进展、风险与计划"]),
+  }] },
+  "expert-market-promo": { trigger: { type: "keyword", patterns: ["专家市场上线预热"] }, turns: [{
+    id: "expert-market-promo-turn",
+    execution: { status: "completed", summary: "已准备横幅与预热短片", duration: "12秒", steps: [
+      step("promo-image", "选取横幅", "选用经营分析主题的横幅作为推荐位素材。"),
+      step("promo-video", "合成预热短片", "按人事、差旅、经营分析的顺序拼接，每个主题 3 秒。"),
+    ] },
+    user: {
+      content: "参考这两张人事和差旅主题图，给专家市场上线预热准备一张经营分析专家横幅，再做一段 9 秒短片，依次展示人事、差旅和经营分析。",
+      timestamp: "12月10日 10:18",
+      attachments: [
+        {
+          id: "promo-reference-hr",
+          name: "人事专家参考图.webp",
+          size: 30324,
+          target: { type: "image", title: "人事专家参考图", fileName: "人事专家参考图.webp", src: "/generated-banners/expert-hr.webp" },
+        },
+        {
+          id: "promo-reference-travel",
+          name: "差旅专家参考图.webp",
+          size: 33084,
+          target: { type: "image", title: "差旅专家参考图", fileName: "差旅专家参考图.webp", src: "/generated-banners/expert-travel.webp" },
+        },
+      ],
+    },
+    assistant: {
+      content: "预热素材准备好了。第一张是**经营分析专家横幅**，可用于专家市场推荐位。下面的 **9 秒短片**依次展示人事、差旅和经营分析三个主题。",
+      timestamp: "12月10日 10:19",
+      attachments: [
+        { id: "expert-market-image", name: expertMarketImage.fileName, size: 28632, target: expertMarketImage },
+        { id: "expert-market-video", name: expertMarketVideo.fileName, size: 194762, target: expertMarketVideo },
+      ],
+    },
   }] },
 }
 
@@ -201,7 +234,7 @@ export function createDraftScene(message: string, expert?: string, attachments: 
   const available = Object.entries(conversationScenes).map(([id, scene]) => ({ id, ...scene }))
   const matched = matchTrigger(message, available)
   const timestamp = formatTimestamp()
-  if (matched) return { turns: matched.turns.map((turn, index) => ({ ...turn, id: `${turn.id}-${Date.now()}`, user: index === 0 ? { content: message, attachments, timestamp } : turn.user, assistant: turn.assistant ? { ...turn.assistant, timestamp } : undefined })) }
+  if (matched) return { turns: matched.turns.map((turn, index) => ({ ...turn, expert: expert ?? turn.expert, id: `${turn.id}-${Date.now()}`, user: index === 0 ? { content: message, attachments, timestamp } : turn.user, assistant: turn.assistant ? { ...turn.assistant, timestamp } : undefined })) }
   const brief: ArtifactTarget = {
     type: "file-preview", title: "任务需求记录", fileName: "任务需求记录.md", fileType: "Markdown · 任务草稿",
     content: `# 任务需求记录\n\n## 你的目标\n${message}\n\n## 已附资料\n${attachments.length ? attachments.map((file) => `- ${file.name}`).join("\n") : "尚未提供附件。"}\n\n## 下一步\n当前为前端演示，可以体验制度查询、会议纪要、项目周报及业务分析。此记录仅保存任务描述，尚未执行实际业务处理或读取附件内容。`,

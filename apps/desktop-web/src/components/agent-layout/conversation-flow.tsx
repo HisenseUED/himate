@@ -1,13 +1,15 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import { Brain, Check, ChevronRight, Circle, Code2, Database, FileText, Globe2, Hammer, ListTodo, Plug, Puzzle, Search } from "lucide-react"
+import { Brain, Check, ChevronRight, Circle, Code2, Database, Download, FileText, Globe2, Hammer, ListTodo, Play, Plug, Puzzle, Search } from "lucide-react"
 
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
+import { Attachment, AttachmentAction, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
+import { downloadDocument } from "./artifact-download"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { fileTypeLabel, formatFileSize } from "./file-meta"
-import { contextIcons, type ContextType } from "./icon-registry"
+import { artifactIcons, contextIcons, fileArtifactIcon, type ContextType } from "./icon-registry"
 import { hasInlineTags, INLINE_TAG_CLASS, parseInlineTags } from "./inline-tag"
-import { CopyAction, FeedbackActions } from "./message-actions"
+import { CopyAction, FeedbackActions, RegenerateAction } from "./message-actions"
 import { MarkdownContent } from "./markdown-content"
 import { AgentAvatar, LibraryFileIcon } from "./resource-visuals"
 import { ClarificationFormCard } from "./clarification-form-card"
@@ -92,7 +94,7 @@ function getStreamingExecution(followUp: ClarificationFollowUpData, phase: Follo
   }
 }
 
-export function ConversationFlow({ approvalStatus, scene, identity, experts, onOpenArtifact, onProductBlockAction, renderProductBlock }: { approvalStatus?: "pending" | "approved" | "rejected"; scene: ConversationScene; identity: ProductIdentity; experts: readonly WelcomeExpert[]; onOpenArtifact: ArtifactRouter; onProductBlockAction?: ProductBlockActionHandler; renderProductBlock?: ProductBlockRenderer }) {
+export function ConversationFlow({ approvalStatus, scene, identity, experts, onOpenArtifact, onProductBlockAction, renderProductBlock, onRegenerate, regenerateDisabled }: { onRegenerate?: (turn: ConversationTurnData) => void; regenerateDisabled?: boolean; approvalStatus?: "pending" | "approved" | "rejected"; scene: ConversationScene; identity: ProductIdentity; experts: readonly WelcomeExpert[]; onOpenArtifact: ArtifactRouter; onProductBlockAction?: ProductBlockActionHandler; renderProductBlock?: ProductBlockRenderer }) {
   const [submittedClarificationIds, setSubmittedClarificationIds] = useState<Set<string>>(() => new Set())
   const [followUpPhases, setFollowUpPhases] = useState<Record<string, FollowUpPhase>>({})
   const [productActionResults, setProductActionResults] = useState<Record<string, ProductActionResult>>({})
@@ -151,13 +153,15 @@ export function ConversationFlow({ approvalStatus, scene, identity, experts, onO
       current={index === scene.turns.length - 1}
       onOpenArtifact={onOpenArtifact}
       onClarificationSubmit={submitClarification}
+      onRegenerate={onRegenerate && (() => onRegenerate(turn))}
+      regenerateDisabled={regenerateDisabled}
       clarificationSubmitted={Boolean(clarificationId && submittedClarificationIds.has(clarificationId))}
       followUpPhase={clarificationId ? followUpPhases[clarificationId] : undefined}
     />
   })}</div>
 }
 
-function ConversationTurn({ approvalStatus, clarificationSubmitted, current, experts, followUpPhase, identity, onClarificationSubmit, onOpenArtifact, onProductBlockAction, productActionResult, renderProductBlock, turn }: { approvalStatus?: "pending" | "approved" | "rejected"; clarificationSubmitted: boolean; current: boolean; experts: readonly WelcomeExpert[]; followUpPhase?: FollowUpPhase; identity: ProductIdentity; onClarificationSubmit: (formId: string) => void; onOpenArtifact: ArtifactRouter; onProductBlockAction: ProductBlockActionHandler; productActionResult?: ProductActionResult; renderProductBlock?: ProductBlockRenderer; turn: ConversationTurnData }) {
+function ConversationTurn({ approvalStatus, clarificationSubmitted, current, experts, followUpPhase, identity, onClarificationSubmit, onOpenArtifact, onProductBlockAction, productActionResult, renderProductBlock, turn, onRegenerate, regenerateDisabled }: { onRegenerate?: () => void; regenerateDisabled?: boolean; approvalStatus?: "pending" | "approved" | "rejected"; clarificationSubmitted: boolean; current: boolean; experts: readonly WelcomeExpert[]; followUpPhase?: FollowUpPhase; identity: ProductIdentity; onClarificationSubmit: (formId: string) => void; onOpenArtifact: ArtifactRouter; onProductBlockAction: ProductBlockActionHandler; productActionResult?: ProductActionResult; renderProductBlock?: ProductBlockRenderer; turn: ConversationTurnData }) {
   const continuation = clarificationSubmitted ? turn.assistant?.clarification?.followUp : undefined
   const approvalPending = Boolean(current && turn.awaitingApproval && approvalStatus === "pending")
   const approvalOutcome = current && turn.awaitingApproval && turn.approvalOutcomes && approvalStatus && approvalStatus !== "pending"
@@ -178,16 +182,18 @@ function ConversationTurn({ approvalStatus, clarificationSubmitted, current, exp
       current={current}
       onOpenArtifact={onOpenArtifact}
       assistant={turn.assistant}
+      onRegenerate={onRegenerate}
+      regenerateDisabled={regenerateDisabled}
       clarificationSubmitted={clarificationSubmitted}
       onClarificationSubmit={onClarificationSubmit}
       needsReply={current && turn.assistant?.kind === "question" && !continuation}
     />
-    {approvalOutcome && <ApprovalContinuation current={current} execution={approvalOutcome.execution} assistant={approvalOutcome.assistant} productBlock={approvalOutcome.productBlock} renderProductBlock={renderProductBlock} productActionResult={productActionResult} onProductBlockAction={onProductBlockAction} identity={identity} experts={experts} expert={turn.expert} onOpenArtifact={onOpenArtifact} />}
-    {continuation && <AssistantContinuation identity={identity} experts={experts} expert={turn.expert} followUp={continuation} phase={followUpPhase ?? "ready"} current={current} onOpenArtifact={onOpenArtifact} />}
+    {approvalOutcome && <ApprovalContinuation current={current} execution={approvalOutcome.execution} assistant={approvalOutcome.assistant} productBlock={approvalOutcome.productBlock} renderProductBlock={renderProductBlock} productActionResult={productActionResult} onProductBlockAction={onProductBlockAction} identity={identity} experts={experts} expert={turn.expert} onOpenArtifact={onOpenArtifact} onRegenerate={onRegenerate} regenerateDisabled={regenerateDisabled} />}
+    {continuation && <AssistantContinuation identity={identity} experts={experts} expert={turn.expert} followUp={continuation} phase={followUpPhase ?? "ready"} current={current} onOpenArtifact={onOpenArtifact} onRegenerate={onRegenerate} regenerateDisabled={regenerateDisabled} />}
   </section>
 }
 
-function AssistantContinuation({ current, expert, followUp, identity, experts, onOpenArtifact, phase }: { current: boolean; expert?: string; followUp: ClarificationFollowUpData; identity: ProductIdentity; experts: readonly WelcomeExpert[]; onOpenArtifact: ArtifactRouter; phase: FollowUpPhase }) {
+function AssistantContinuation({ current, expert, followUp, identity, experts, onOpenArtifact, phase, onRegenerate, regenerateDisabled }: { onRegenerate?: () => void; regenerateDisabled?: boolean; current: boolean; expert?: string; followUp: ClarificationFollowUpData; identity: ProductIdentity; experts: readonly WelcomeExpert[]; onOpenArtifact: ArtifactRouter; phase: FollowUpPhase }) {
   const execution = getStreamingExecution(followUp, phase)
   return <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
     <AgentResponseBlock
@@ -198,12 +204,14 @@ function AssistantContinuation({ current, expert, followUp, identity, experts, o
       current={current}
       onOpenArtifact={onOpenArtifact}
       assistant={phase === "ready" ? followUp.assistant : undefined}
+      onRegenerate={onRegenerate}
+      regenerateDisabled={regenerateDisabled}
       needsReply={phase === "ready" && current}
     />
   </div>
 }
 
-function ApprovalContinuation({ assistant, current, execution, expert, experts, identity, onOpenArtifact, onProductBlockAction, productActionResult, productBlock, renderProductBlock }: { assistant: ConversationTurnData["assistant"]; current: boolean; execution: ExecutionData; expert?: string; experts: readonly WelcomeExpert[]; identity: ProductIdentity; onOpenArtifact: ArtifactRouter; onProductBlockAction: ProductBlockActionHandler; productActionResult?: ProductActionResult; productBlock?: ProductConversationBlock; renderProductBlock?: ProductBlockRenderer }) {
+function ApprovalContinuation({ assistant, current, execution, expert, experts, identity, onOpenArtifact, onProductBlockAction, productActionResult, productBlock, renderProductBlock, onRegenerate, regenerateDisabled }: { onRegenerate?: () => void; regenerateDisabled?: boolean; assistant: ConversationTurnData["assistant"]; current: boolean; execution: ExecutionData; expert?: string; experts: readonly WelcomeExpert[]; identity: ProductIdentity; onOpenArtifact: ArtifactRouter; onProductBlockAction: ProductBlockActionHandler; productActionResult?: ProductActionResult; productBlock?: ProductConversationBlock; renderProductBlock?: ProductBlockRenderer }) {
   if (!assistant) return null
   return <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
     <AgentResponseBlock
@@ -214,6 +222,8 @@ function ApprovalContinuation({ assistant, current, execution, expert, experts, 
       current={current}
       onOpenArtifact={onOpenArtifact}
       assistant={assistant}
+      onRegenerate={onRegenerate}
+      regenerateDisabled={regenerateDisabled}
       productBlock={productBlock}
       renderProductBlock={renderProductBlock}
       productActionResult={productActionResult}
@@ -238,6 +248,8 @@ function AgentResponseBlock({
   productActionResult,
   productBlock,
   renderProductBlock,
+  onRegenerate,
+  regenerateDisabled,
 }: {
   assistant?: ConversationTurnData["assistant"]
   clarificationSubmitted?: boolean
@@ -254,13 +266,15 @@ function AgentResponseBlock({
   productActionResult?: ProductActionResult
   productBlock?: ProductConversationBlock
   renderProductBlock?: ProductBlockRenderer
+  onRegenerate?: () => void
+  regenerateDisabled?: boolean
 }) {
   return <div className="space-y-5">
     <div className="space-y-2">
       <AgentIdentity identity={identity} experts={experts} expert={expert} />
       <ExecutionProcess execution={execution} current={current} onOpenArtifact={onOpenArtifact} />
     </div>
-    {assistant && <AssistantMessage {...assistant} clarificationSubmitted={clarificationSubmitted} onClarificationSubmit={onClarificationSubmit} onOpenArtifact={onOpenArtifact} needsApproval={needsApproval} needsReply={needsReply} />}
+    {assistant && <AssistantMessage {...assistant} onRegenerate={onRegenerate} regenerateDisabled={regenerateDisabled} clarificationSubmitted={clarificationSubmitted} onClarificationSubmit={onClarificationSubmit} onOpenArtifact={onOpenArtifact} needsApproval={needsApproval} needsReply={needsReply} />}
     {productBlock && renderProductBlock?.(productBlock, { isLatestTurn: current, onOpenArtifact, onProductBlockAction: onProductBlockAction ?? (() => undefined) })}
     {productActionResult && productBlock?.type !== "follow-up-suggestions" && <ProductBlockActionFeedback result={productActionResult} />}
   </div>
@@ -311,16 +325,77 @@ function MessageAttachmentList({
   if (!attachments?.length) return null
 
   return <div className={cn("flex max-w-[85%] flex-wrap gap-2", align === "end" ? "justify-end" : "justify-start")}>
-    {attachments.map((file) => (
-      <Attachment key={file.id} className="w-60">
-        <AttachmentMedia><LibraryFileIcon fileName={file.name} /></AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>{file.name}</AttachmentTitle>
-          <AttachmentDescription>{fileTypeLabel(file.name)} · {formatFileSize(file.size)}</AttachmentDescription>
-        </AttachmentContent>
-        {file.target && onOpenArtifact && <AttachmentTrigger aria-label={`预览 ${file.name}`} onClick={() => onOpenArtifact(file.target!)} />}
-      </Attachment>
-    ))}
+    {attachments.map((file) => {
+      const target = file.target
+      if (align === "end" && target?.type === "image") {
+        return (
+          <button
+            key={file.id}
+            type="button"
+            aria-label={`查看图片 ${file.name}`}
+            className="size-18 shrink-0 cursor-zoom-in overflow-hidden rounded-[10px] focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={() => onOpenArtifact?.(target)}
+          >
+            <img src={target.src} alt={target.alt ?? file.name} className="block size-full object-cover" loading="lazy" />
+          </button>
+        )
+      }
+      if (align === "start" && (target?.type === "image" || target?.type === "video")) {
+        const video = target.type === "video"
+        return (
+          <div key={file.id} className="group/media relative w-40 max-w-full">
+            <button
+              type="button"
+              className={cn("relative block aspect-square w-full overflow-hidden rounded-xl bg-muted focus-visible:outline-2 focus-visible:outline-ring", video ? "cursor-pointer" : "cursor-zoom-in")}
+              aria-label={`${video ? "播放" : "查看图片"} ${target.title}`}
+              onClick={() => onOpenArtifact?.(target)}
+            >
+              <img
+                src={video ? target.poster : target.src}
+                alt={video ? "" : target.alt ?? target.title}
+                className="block size-full object-cover"
+                loading="lazy"
+              />
+              <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 grid place-items-center transition-colors motion-reduce:transition-none", video ? "bg-black/15 group-hover/media:bg-black/25" : "bg-transparent group-hover/media:bg-black/15 group-has-[:focus-visible]/media:bg-black/15")}>
+                {video && <span className="grid size-11 place-items-center rounded-full bg-black/60 text-white"><Play className="ml-0.5 size-5 fill-current" /></span>}
+              </span>
+            </button>
+            <Tooltip>
+              <TooltipTrigger render={
+                <button
+                  type="button"
+                  aria-label="下载"
+                  className="pointer-events-none absolute right-2 bottom-2 grid size-8 cursor-pointer place-items-center rounded-full bg-black/65 text-white opacity-0 transition-opacity group-hover/media:pointer-events-auto group-hover/media:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-white motion-reduce:transition-none [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+                />
+              }><Download className="size-4" /></TooltipTrigger>
+              <TooltipContent side="top">下载</TooltipContent>
+            </Tooltip>
+          </div>
+        )
+      }
+      const online = target?.type === "browser"
+      const ArtifactIcon = online
+        ? target.provider === "feishu" ? artifactIcons.feishu : artifactIcons.online
+        : fileArtifactIcon(target?.type === "file-preview" ? target.fileName : file.name)
+      const description = online
+        ? target.provider === "feishu" ? "飞书文档" : "链接"
+        : align === "end"
+          ? `${fileTypeLabel(file.name)} · ${formatFileSize(file.size)}`
+          : formatFileSize(file.size)
+      return (
+        <Attachment key={file.id} className={align === "start" ? "w-72 flex-nowrap focus-within:ring-0 has-[:focus-visible]:ring-2" : "w-60"}>
+          <AttachmentMedia className={align === "start" ? (online ? "bg-info/10 text-info" : "bg-foreground/5") : undefined}>
+            {align === "end" ? <LibraryFileIcon fileName={file.name} /> : <ArtifactIcon className="size-5" />}
+          </AttachmentMedia>
+          <AttachmentContent>
+            <AttachmentTitle>{online ? target.title : file.name}</AttachmentTitle>
+            <AttachmentDescription>{description}</AttachmentDescription>
+          </AttachmentContent>
+          {align === "start" && file.target?.type === "file-preview" && <Tooltip><TooltipTrigger render={<AttachmentAction size="icon-sm" className="relative z-20 shrink-0" aria-label={`下载 ${file.name}`} onClick={() => { if (file.target?.type === "file-preview") downloadDocument(file.target) }}><Download /></AttachmentAction>} /><TooltipContent>下载</TooltipContent></Tooltip>}
+          {file.target && onOpenArtifact && <AttachmentTrigger aria-label={`预览 ${file.name}`} onClick={() => onOpenArtifact(file.target!)} />}
+        </Attachment>
+      )
+    })}
   </div>
 }
 
@@ -448,12 +523,12 @@ function TaskExecutionStep({ step, onOpenArtifact }: { step: ExecutionStepData; 
   </div>
 }
 
-export function AssistantMessage({ attachments, clarification, clarificationSubmitted = false, content, needsApproval = false, needsReply = false, onClarificationSubmit, onOpenArtifact, timestamp }: { attachments?: AssistantAttachment[]; clarification?: ClarificationFormData; clarificationSubmitted?: boolean; content: string; timestamp: string; kind?: "answer" | "question"; needsApproval?: boolean; needsReply?: boolean; onClarificationSubmit?: (formId: string) => void; onOpenArtifact?: OpenArtifact }) {
+export function AssistantMessage({ attachments, clarification, clarificationSubmitted = false, content, needsApproval = false, needsReply = false, onClarificationSubmit, onOpenArtifact, onRegenerate, regenerateDisabled, timestamp }: { onRegenerate?: () => void; regenerateDisabled?: boolean; attachments?: AssistantAttachment[]; clarification?: ClarificationFormData; clarificationSubmitted?: boolean; content: string; timestamp: string; kind?: "answer" | "question"; needsApproval?: boolean; needsReply?: boolean; onClarificationSubmit?: (formId: string) => void; onOpenArtifact?: OpenArtifact }) {
   return <div className="space-y-3">
     {(needsApproval || needsReply) && <div className={cn("flex items-center gap-2 text-sm font-medium", needsApproval ? "text-destructive-foreground" : "text-primary")}><ListTodo className="size-4" />{needsApproval ? "需要你的批准" : "需要你的回复"}</div>}
     <MarkdownContent>{content}</MarkdownContent>
     <MessageAttachmentList attachments={attachments} onOpenArtifact={onOpenArtifact} align="start" />
     {clarification && <ClarificationFormCard form={clarification} submitted={clarificationSubmitted} onSubmit={onClarificationSubmit} />}
-    <div className="flex items-center gap-1 text-ring"><CopyAction content={content} /><FeedbackActions /><span className="mx-1 h-4 w-px bg-border" /><time className="text-sm">{timestamp}</time></div>
+    <div className="flex items-center gap-1 text-ring"><CopyAction content={content} /><FeedbackActions />{onRegenerate && <RegenerateAction disabled={regenerateDisabled} onClick={onRegenerate} />}<span className="mx-1 h-4 w-px bg-border" /><time className="text-sm">{timestamp}</time></div>
   </div>
 }

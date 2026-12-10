@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { ConversationSurface, type ProductBlockAction } from "@/agent-ui/conversation"
-import { type AppConfig, type ArtifactTarget, type ConversationScene, type ProductIdentity, type WelcomeExpert } from "@/agent-ui/immersive/contracts"
+import { type AppConfig, type ArtifactTarget, type ImmersiveConversationTurn, type ConversationScene, type ProductIdentity, type WelcomeExpert } from "@/agent-ui/immersive/contracts"
 import { Composer } from "./composer"
 import { ConversationFlow, type ProductBlockRenderer } from "./conversation-flow"
 import { useDemoPlayback } from "./use-demo-playback"
@@ -51,6 +51,14 @@ export function ConversationSection({
   const { scene: playbackScene, running } = useDemoPlayback(currentScene)
   const awaitingApproval = approvalStatus === "pending"
 
+  const sendMessage = (content: string, expert?: string, attachments?: ImmersiveConversationTurn["user"]["attachments"]) => {
+    if (awaitingApproval || running) return
+    const next = createDraftScene(content, expert, attachments)
+    const updated = { ...currentScene, id: next.id, turns: [...currentScene.turns, ...next.turns] }
+    setCurrentScene(updated)
+    onSceneChange?.(updated)
+  }
+
   const handleProductBlockAction = (action: ProductBlockAction) => {
     if (action.type === "follow-up-select") setComposerDraft(action.content)
     if (action.type === "confirm-decision" && awaitingApproval) {
@@ -70,7 +78,6 @@ export function ConversationSection({
   return (
     <ConversationSurface
       scrollKey={`${currentScene.id}-${playbackScene.turns.at(-1)?.execution.status}`}
-      disclaimer="演示数据 · 尚未连接企业系统或真实模型"
       footer={
         <Composer
           disabled={awaitingApproval || running}
@@ -82,10 +89,7 @@ export function ConversationSection({
           onDraftChange={setComposerDraft}
           onSend={(message, context) => {
             const { content, attachments, expert } = splitSentContext(message, context)
-            const next = createDraftScene(content, expert, attachments)
-            const updated = { ...currentScene, id: next.id, turns: [...currentScene.turns, ...next.turns] }
-            setCurrentScene(updated)
-            onSceneChange?.(updated)
+            sendMessage(content, expert, attachments)
             setComposerDraft("")
           }}
         />
@@ -102,6 +106,8 @@ export function ConversationSection({
         renderProductBlock={guardedRenderer}
         onProductBlockAction={handleProductBlockAction}
         onOpenArtifact={onOpenArtifact}
+        onRegenerate={(turn) => sendMessage(turn.user.content, turn.expert, turn.user.attachments)}
+        regenerateDisabled={awaitingApproval || running}
       />
       </div>
     </ConversationSurface>

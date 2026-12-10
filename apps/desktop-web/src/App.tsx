@@ -5,6 +5,7 @@ import { scenes } from "@/components/agent-layout/scenes"
 
 const pinnedConversations = [{ id: "policy", title: "差旅报销制度与申请要点" }]
 const conversations = [
+  { id: "expert-market-promo", title: "专家市场上线 · 宣传素材" },
   { id: "weekly", title: "企业工作台项目周报" },
   { id: "meeting", title: "项目推进会 · 纪要与行动项" },
   { id: "business", title: "第三季度区域业务分析" },

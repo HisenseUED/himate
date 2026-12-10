@@ -1,7 +1,7 @@
-import type { PanelView } from "./panel-types"
+import type { ImageView, PanelView, VideoView } from "./panel-types"
 
 type DocumentView = Extract<PanelView, { type: "file-preview" }>
-const document = (fileName: string, content: string): DocumentView => ({ type: "file-preview", title: fileName.replace(/\.[^.]+$/, ""), fileName, fileType: "Markdown · 演示资料", content })
+const document = (fileName: string, content: string): DocumentView => ({ type: "file-preview", title: fileName.replace(/\.[^.]+$/, ""), fileName, fileType: "Markdown", content })
 
 export const policySource = document("差旅管理办法_示例.md", `# 差旅管理办法
 > 演示资料 · 虚构企业制度，不作为实际报销依据。
@@ -93,7 +93,7 @@ export const weeklySource = document("项目任务清单_示例.md", `# 企业�
 | 真实接口接入 | 待评审 | 待确认权限及指标口径 |`)
 
 export const weeklyReport = document("企业工作台项目周报.md", `# 企业工作台项目周报
-> 演示数据 · 2026 年 10 月 19–23 日 · 截至 10 月 21 日。
+> 2026 年 10 月 19–23 日 · 截至 10 月 21 日。
 
 ## 本周摘要
 已完成工作台基础布局、四类办公场景和产物预览。当前重点为响应式检查及场景验收，计划下周启动内部试用。
@@ -147,3 +147,35 @@ export const businessReport = document("第三季度区域业务分析.md", `# �
 
 ## 分析边界
 当前数据仅支持区域收入对比，无法据此推断增长原因、利润或未来业绩。`)
+
+export const onlineArtifacts = [
+  { type: "browser", title: "项目协作空间", url: "https://himate.example.com/projects/workbench", description: "企业工作台项目的协作文档与推进记录。" },
+  { type: "browser", provider: "feishu", title: "项目推进会纪要", url: "https://himate.feishu.cn/wiki/workbench-meeting", description: meetingReport.content },
+  { type: "browser", title: "项目进度看板", url: "https://himate.example.com/projects/workbench/status", description: "基础布局已完成，响应式检查和场景验收正在推进。" },
+] satisfies Extract<PanelView, { type: "browser" }>[]
+
+export function officeAttachment(title: string, asset: string, extension: string, size: number) {
+  const fileName = `${title}.${extension}`
+  const target: DocumentView = {
+    type: "file-preview", title, fileName, content: "",
+    asset: { download: `/artifacts/${asset}.${extension}`, preview: `/artifacts/${asset}.pdf` },
+  }
+  return { id: asset, name: fileName, size, target }
+}
+
+export const expertMarketImage: ImageView = {
+  type: "image",
+  title: "经营分析专家横幅",
+  fileName: "经营分析专家横幅.webp",
+  src: "/generated-banners/expert-business.webp",
+  alt: "以薄荷绿玻璃质感绘制的经营趋势与柱状图",
+  fileType: "WebP",
+}
+
+export const expertMarketVideo: VideoView = {
+  type: "video",
+  title: "专家市场预热视频",
+  fileName: "专家市场预热视频.mp4",
+  src: "/samples/expert-market-preview.mp4",
+  poster: "/samples/expert-market-poster.jpg",
+}

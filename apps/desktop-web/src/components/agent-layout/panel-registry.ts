@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from "react"
-import { FileText, Globe2, Search } from "lucide-react"
+import { Search } from "lucide-react"
 
-import { BrowserBody, BrowserToolbar, FilePreviewBody, FilePreviewToolbar, SearchResultsBody, SearchResultsToolbar } from "./panel-containers"
+import { BrowserContainer, FilePreviewBody, FilePreviewToolbar, SearchResultsBody, SearchResultsToolbar } from "./panel-containers"
+import { artifactIcons } from "./icon-registry"
 import type { PanelView } from "./panel-types"
 
 /**
@@ -16,13 +17,13 @@ export type PanelContainer<V extends PanelView = PanelView> = {
   icon: typeof Search
   /** 容器自己的操作栏：放类型相关操作；Copilot 模态容器可追加全局操作 */
   Toolbar?: ComponentType<{ view: V; actions?: ReactNode }>
-  Body: ComponentType<{ view: V; onNavigate: (view: PanelView) => void }>
+  Body: ComponentType<{ view: V; actions?: ReactNode; onNavigate: (view: PanelView) => void }>
 }
 
 type PanelContainerRegistry = { [K in PanelView["type"]]: PanelContainer<Extract<PanelView, { type: K }>> }
 
 export const panelContainers: PanelContainerRegistry = {
   "search-results": { icon: Search, Toolbar: SearchResultsToolbar, Body: SearchResultsBody },
-  browser: { icon: Globe2, Toolbar: BrowserToolbar, Body: BrowserBody },
-  "file-preview": { icon: FileText, Toolbar: FilePreviewToolbar, Body: FilePreviewBody },
+  browser: { icon: artifactIcons.online, Body: BrowserContainer },
+  "file-preview": { icon: artifactIcons.file, Toolbar: FilePreviewToolbar, Body: FilePreviewBody },
 }

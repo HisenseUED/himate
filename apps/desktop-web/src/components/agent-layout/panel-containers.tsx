@@ -2,9 +2,12 @@
  * 独立面板的容器实现层：每种容器类型的操作栏与内容。
  * 注册表在 `panel-registry.ts`，示例数据在 `panel-data.ts`，框架壳层在 `artifact-panel.tsx`。
  */
-import type { ReactNode } from "react"
-import { ArrowLeft, Download, ExternalLink, FileText, Globe2 } from "lucide-react"
+import { useState, type ReactNode } from "react"
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronRight, Download, Ellipsis, ExternalLink, Globe2, House, Menu, Pencil, Pin, Plus, RotateCw, Search, ShieldCheck, SquareArrowOutUpRight, UsersRound } from "lucide-react"
 
+import { onlineArtifacts } from "./panel-data"
+import { downloadDocument } from "./artifact-download"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { IconButton } from "./icon-button"
 import { MarkdownContent } from "./markdown-content"
@@ -38,41 +41,98 @@ function SearchResultItem({ onClick, result }: { onClick: () => void; result: Se
   </button>
 }
 
-export function BrowserToolbar({ view, actions }: { view: Extract<PanelView, { type: "browser" }>; actions?: ReactNode }) {
-  return <ToolbarRow>
-    <IconButton aria-label="返回" disabled><ArrowLeft /></IconButton>
-    <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg bg-secondary px-3 text-xs text-muted-foreground"><Globe2 className="size-3.5 shrink-0" /><span className="truncate">{view.url}</span></div>
-    <ToolbarActions actions={actions}><IconButton aria-label="在新窗口打开" onClick={() => window.open(view.url, "_blank", "noopener,noreferrer")}><ExternalLink /></IconButton></ToolbarActions>
-  </ToolbarRow>
+function ContainerAction({ label, children, disabled, onClick }: { label: string; children: ReactNode; disabled?: boolean; onClick: () => void }) {
+  return <Tooltip>
+    <TooltipTrigger render={<IconButton aria-label={label} disabled={disabled} focusableWhenDisabled onClick={onClick}>{children}</IconButton>} />
+    <TooltipContent side="bottom">{label}</TooltipContent>
+  </Tooltip>
 }
 
-export function BrowserBody({ view }: { view: Extract<PanelView, { type: "browser" }> }) {
-  return <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-8"><article className="mx-auto max-w-2xl">
-    <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"><span className="grid size-8 place-items-center rounded-full border"><Globe2 className="size-4" /></span><span>{view.source ?? new URL(view.url).hostname}</span></div>
-    <h3 className="text-2xl font-semibold leading-tight tracking-tight text-foreground">{view.title}</h3>
-    <p className="mt-4 text-[15px] leading-7 text-muted-foreground">{view.description ?? "网页内容已在独立面板中打开。"}</p>
-    <div className="mt-8 space-y-4">{["页面摘要", "关键数据与结论", "来源与更新时间"].map((title, index) => <section key={title} className={cn("border-t pt-4", index === 0 && "border-t-0 pt-0")}><h4 className="text-[15px] font-medium">{title}</h4><p className="mt-2 text-sm leading-6 text-muted-foreground">这是浏览器预览模式的内容占位，用于承载网页正文、数据表格和来源信息，并保持与对话上下文并排查看。</p></section>)}</div>
-  </article></div>
+type BrowserView = Extract<PanelView, { type: "browser" }>
+
+export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserView; actions?: ReactNode; onNavigate: (view: PanelView) => void }) {
+  const [history, setHistory] = useState<BrowserView[]>([view])
+  const [position, setPosition] = useState(0)
+  const [revision, setRevision] = useState(0)
+  const page = history[position]
+  function navigate(next: BrowserView) {
+    if (next.provider === "feishu") {
+      onNavigate(next)
+      return
+    }
+    setHistory([...history.slice(0, position + 1), next])
+    setPosition(position + 1)
+  }
+  return <>
+    {page.provider === "feishu" ? <FeishuDocumentHeader title={page.title} actions={actions} /> : <ToolbarRow>
+      <ContainerAction label="后退" disabled={position === 0} onClick={() => setPosition(position - 1)}><ArrowLeft /></ContainerAction>
+      <ContainerAction label="前进" disabled={position === history.length - 1} onClick={() => setPosition(position + 1)}><ArrowRight /></ContainerAction>
+      <span className="min-w-0 flex-1 truncate rounded-lg bg-secondary px-3 py-1.5 text-sm">{new URL(page.url).hostname}</span>
+      <ToolbarActions actions={actions}>
+        <ContainerAction label="刷新" onClick={() => setRevision(revision + 1)}><RotateCw /></ContainerAction>
+        <ContainerAction label="在浏览器打开" onClick={() => window.open(page.url, "_blank", "noopener,noreferrer")}><SquareArrowOutUpRight /></ContainerAction>
+      </ToolbarActions>
+    </ToolbarRow>}
+    <div key={page.url + revision} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
+      <h2 className="mb-4 text-xl font-semibold">{page.title}</h2>
+      {page.description && <MarkdownContent>{page.description}</MarkdownContent>}
+      {page.provider !== "feishu" && <nav aria-label="相关页面" className="mt-6 flex flex-wrap gap-3 border-t pt-4">
+        {onlineArtifacts.filter(item => item.url !== page.url).map(item =>
+          <button key={item.url} className="text-sm text-info-foreground underline" onClick={() => navigate(item)}>{item.title}</button>
+        )}
+      </nav>}
+    </div>
+  </>
 }
 
-function downloadDocument(view: Extract<PanelView, { type: "file-preview" }>) {
-  const url = URL.createObjectURL(new Blob([view.content], { type: "text/markdown;charset=utf-8" }))
-  const link = document.createElement("a")
-  link.href = url
-  link.download = view.fileName.endsWith(".md") ? view.fileName : `${view.fileName}.预览.md`
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+function FeishuDocumentHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+  return <header className="@container shrink-0 border-b">
+    <div className="flex min-h-14 items-center gap-3 px-3">
+      <div aria-hidden="true" className="hidden shrink-0 items-center gap-3 border-r pr-3 text-muted-foreground @min-[500px]:flex">
+        <Menu className="size-4" />
+        <House className="size-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1.5 text-sm">
+          <span className="hidden shrink-0 items-center gap-1.5 text-muted-foreground @min-[420px]:flex">
+            项目协作 <ChevronRight className="size-3" />
+          </span>
+          <span title={title} className="truncate font-medium">{title}</span>
+          <Pin aria-hidden="true" className="hidden size-3.5 shrink-0 text-muted-foreground @min-[600px]:block" />
+        </div>
+        <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+          <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="truncate">内部公开</span>
+          <span className="hidden truncate border-l pl-2 @min-[500px]:inline">最近修改 10月21日</span>
+        </div>
+      </div>
+      <div aria-hidden="true" className="flex shrink-0 items-center gap-2 text-sm">
+        <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-info-foreground px-2.5 text-background">
+          <UsersRound className="size-4" />分享
+        </span>
+        <span className="hidden h-8 items-center gap-1.5 rounded-md border px-2 @min-[420px]:inline-flex">
+          <Pencil className="size-3.5" />编辑<ChevronDown className="size-3" />
+        </span>
+        <Bell className="hidden size-4 @min-[600px]:block" />
+        <Ellipsis className="size-4" />
+        <div className="hidden items-center gap-3 border-l pl-3 @min-[700px]:flex">
+          <Search className="size-4" />
+          <Plus className="size-4" />
+        </div>
+      </div>
+      {actions && <ToolbarActions actions={actions} />}
+    </div>
+  </header>
 }
 
 export function FilePreviewToolbar({ view, actions }: { view: Extract<PanelView, { type: "file-preview" }>; actions?: ReactNode }) {
   return <ToolbarRow className="bg-background px-4">
-    <FileText className="size-4 shrink-0 text-muted-foreground" />
     <span className="min-w-0 flex-1 truncate text-sm">{view.fileName}</span>
-    <span className="shrink-0 text-xs text-ring">{view.fileType ?? "文档"}</span>
-    <ToolbarActions actions={actions}><IconButton aria-label="下载文档" title="下载文档" onClick={() => downloadDocument(view)}><Download /></IconButton></ToolbarActions>
+    <ToolbarActions actions={actions}><ContainerAction label="下载文档" onClick={() => downloadDocument(view)}><Download /></ContainerAction></ToolbarActions>
   </ToolbarRow>
 }
 
 export function FilePreviewBody({ view }: { view: Extract<PanelView, { type: "file-preview" }> }) {
-  return <div className="min-h-0 flex-1 overflow-y-auto bg-secondary/30 p-4 sm:p-6"><article className="mx-auto min-h-full max-w-2xl rounded-sm border bg-card px-8 py-10 shadow-sm sm:px-12"><MarkdownContent>{view.content}</MarkdownContent></article></div>
+  if (view.asset) return <iframe title={view.fileName} src={view.asset.preview} className="min-h-0 w-full flex-1 border-0" />
+  return <div className="min-h-0 flex-1 overflow-y-auto bg-background"><article className="min-h-full w-full px-4 py-6 sm:px-6"><MarkdownContent>{view.content}</MarkdownContent></article></div>
 }

@@ -18,3 +18,42 @@
     @apply min-h-dvh;
   }
 }
+
+.artifact-tabbar {
+  --artifact-tabbar-height: calc(var(--spacing) * 13);
+  --artifact-tab-height: calc(var(--spacing) * 9);
+}
+
+.artifact-tablist {
+  /* Center within the header above the 1px divider, regardless of scrollbar height. */
+  padding-block-start: calc((var(--artifact-tabbar-height) - 1px - var(--artifact-tab-height)) / 2);
+  --artifact-scrollbar-thumb: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--artifact-scrollbar-thumb) transparent;
+}
+
+@media (hover: hover) {
+  .artifact-tabbar:hover .artifact-tablist {
+    --artifact-scrollbar-thumb: var(--ring);
+  }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .artifact-tablist {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .artifact-tablist::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .artifact-tablist::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: var(--artifact-scrollbar-thumb);
+  }
+
+  .artifact-tablist::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}

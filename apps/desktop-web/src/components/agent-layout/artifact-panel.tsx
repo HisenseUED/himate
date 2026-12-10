@@ -1,7 +1,9 @@
+import { useEffect, useRef } from "react"
 import { Minimize2, MoveDiagonal, X } from "lucide-react"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { artifactIcons, fileArtifactIcon } from "./icon-registry"
 import { IconButton } from "./icon-button"
 import { panelContainers, type PanelContainer } from "./panel-registry"
 import type { PanelTab, PanelView } from "./panel-types"
@@ -27,17 +29,41 @@ export function ArtifactPanel({ activeTabId, fullscreen, hideTabs = false, onClo
   const view = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0]
   if (!view) return null
   const { Body, Toolbar } = panelContainers[view.type] as PanelContainer
+  const showToolbar = Toolbar && (view.type !== "file-preview" || /\.md$/i.test(view.fileName))
   const globalActions = <><PanelHeaderAction label={fullscreen ? "退出全屏" : "全屏"} onClick={onToggleFullscreen}>{fullscreen ? <Minimize2 /> : <MoveDiagonal />}</PanelHeaderAction><PanelHeaderAction label="关闭" onClick={onClose}><X /></PanelHeaderAction></>
   return <aside aria-label="独立面板" className="flex h-full min-w-80 flex-1 flex-col bg-background">
     {!hideTabs && <PanelHeader activeTabId={view.id} fullscreen={fullscreen} onClose={onClose} onCloseTab={onCloseTab} onSelectTab={onSelectTab} onToggleFullscreen={onToggleFullscreen} tabs={tabs} />}
-    {Toolbar && <Toolbar view={view} actions={hideTabs ? globalActions : undefined} />}
-    <Body view={view} onNavigate={onNavigate} />
+    {showToolbar && <Toolbar view={view} actions={hideTabs ? globalActions : undefined} />}
+    {hideTabs && view.type !== "browser" && !showToolbar && <div className="flex shrink-0 justify-end gap-1 border-b px-3 py-2">{globalActions}</div>}
+    {tabs.map(tab => tab.type === "browser" && <div key={tab.id} className={tab.id === view.id ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+      <panelContainers.browser.Body view={tab} actions={hideTabs ? globalActions : undefined} onNavigate={onNavigate} />
+    </div>)}
+    {view.type !== "browser" && <Body view={view} onNavigate={onNavigate} />}
   </aside>
 }
 
 function PanelHeader({ activeTabId, fullscreen, onClose, onCloseTab, onSelectTab, onToggleFullscreen, tabs }: { activeTabId: string; fullscreen: boolean; onClose: () => void; onCloseTab: (id: string) => void; onSelectTab: (id: string) => void; onToggleFullscreen?: () => void; tabs: PanelTab[] }) {
-  return <header className="flex h-13 shrink-0 items-center gap-2 border-b pl-2 pr-4">
-    <div role="tablist" aria-label="独立面板容器" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  const tabListRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const tabList = tabListRef.current
+    const activeTab = tabList?.querySelector('[aria-selected="true"]')?.parentElement
+    if (!tabList || !activeTab) return
+
+    const revealActiveTab = () => {
+      const viewport = tabList.getBoundingClientRect()
+      const tab = activeTab.getBoundingClientRect()
+      if (tab.left < viewport.left) tabList.scrollLeft += tab.left - viewport.left
+      else if (tab.right > viewport.right) tabList.scrollLeft += tab.right - viewport.right
+    }
+    revealActiveTab()
+    const observer = new ResizeObserver(revealActiveTab)
+    observer.observe(tabList)
+    observer.observe(activeTab)
+    return () => observer.disconnect()
+  }, [activeTabId, tabs.length])
+
+  return <header className="artifact-tabbar flex h-(--artifact-tabbar-height) shrink-0 items-center gap-2 border-b pl-2 pr-4">
+    <div ref={tabListRef} role="tablist" aria-label="独立面板容器" className="artifact-tablist flex h-full min-w-0 flex-1 items-start gap-1 overflow-x-auto overflow-y-hidden">
       {tabs.map((tab) => <PanelTabItem key={tab.id} active={tab.id === activeTabId} closable={tabs.length > 1} onClose={() => onCloseTab(tab.id)} onSelect={() => onSelectTab(tab.id)} tab={tab} />)}
     </div>
     <div className="flex shrink-0 items-center gap-1">
@@ -56,10 +82,14 @@ function PanelHeaderAction({ children, label, onClick }: { children: React.React
 }
 
 function PanelTabItem({ active, closable, onClose, onSelect, tab }: { active: boolean; closable: boolean; onClose: () => void; onSelect: () => void; tab: PanelTab }) {
-  const TabIcon = panelContainers[tab.type].icon
+  const TabIcon = tab.type === "file-preview"
+    ? fileArtifactIcon(tab.fileName)
+    : tab.type === "browser" && tab.provider === "feishu"
+      ? artifactIcons.feishu
+      : panelContainers[tab.type].icon
   return <div
     className={cn(
-      "group flex h-9 min-w-0 max-w-50 shrink-0 items-center gap-1.5 rounded-lg pl-2.5 pr-1.5 text-sm transition-colors",
+      "group flex h-(--artifact-tab-height) w-[238px] shrink-0 items-center gap-1.5 rounded-lg pl-2.5 pr-1.5 text-sm transition-colors",
       active ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
     )}
   >
@@ -71,7 +101,7 @@ function PanelTabItem({ active, closable, onClose, onSelect, tab }: { active: bo
       onClick={onSelect}
       title={tab.title}
     >
-      <TabIcon className="size-4 shrink-0 opacity-80" />
+      <TabIcon className={cn("size-4 shrink-0", tab.type === "browser" && "text-info")} />
       <span className="min-w-0 truncate font-medium">{tab.title}</span>
     </button>
     {closable && <button

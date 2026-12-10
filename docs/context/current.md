@@ -47,3 +47,73 @@ HiMate 是员工智能工作台的前端 Mock Demo，无后端、鉴权、持久
 ## 下一步（桌面）
 
 见 [最近交接](handoff.md)。
+
+## 桌面预览启动（2026-12-09）
+
+运行 `npm run dev -- --host 127.0.0.1 --port 5173`，桌面Vite服务已启动；HTTP请求返回HiMate企业AI工作台HTML，地址 http://127.0.0.1:5173/ ，已请求在Codex打开预览。本轮未改产品代码；gate及浏览器交互检查未运行。
+
+## 桌面制品卡片与预览栏（2026-12-09）
+
+panel-containers.tsx移除文件栏左图标，panel-data.ts文档格式为Markdown、周报日期去掉演示前缀；conversation-flow.tsx助手制品卡片288px并限制容器宽、禁止换行，file-preview / image右侧独立下载，在线browser / 搜索无下载。新artifact-download.ts共用原文档下载逻辑，按钮z20避免触发z10预览层。仅改桌面；Mock事实不变，未提交推送。
+
+验证：本轮npm run gate通过（治理、6项专家测试、双端lint / 剧本 / Token / 类型 / 构建），git diff --check通过，5173 HTTP200；Node模拟DOM验证下载文件名、正文与click通过。原双端大包提示保留。当前无浏览器控制工具，实际页面布局 / 点击下载 / 在线类型视觉复测未运行。
+
+## 桌面文档阅读区扩展（2026-12-09）
+
+panel-containers.tsx隐藏文件格式文字，预览正文去掉外部padding / 卡片圆角 / 边框 / 阴影 / max-width，内部16px（sm24px）阅读边距、上下24px；conversation-flow.tsx两个制品下载入口改icon-sm（28px），用共用Tooltip显示“下载”，覆盖层级与在线类型规则保持。未改移动源码，未提交推送。
+
+验证：本轮根npm run gate最终通过（首次Tooltip条件放置导致类型错误，已修正后重跑通过），包含6项专家测试与双端检查构建；5173 HTTP200、git diff --check通过，双端既有大包警告保留。当前无浏览器控制工具，实际宽度与Tooltip悬停视觉未运行。
+
+## 制品分类（2026-12-09）
+
+桌面对话的在线制品使用蓝色地球图标和单行标题，在右侧浏览器容器显示本地页面及域名，支持后退、前进和刷新。文件制品使用 File 图标，第二行只显示大小，右侧按钮下载原文件。Markdown 直接渲染，DOCX、PPTX 和 XLSX 示例使用原文件导出的 PDF 预览。鼠标点击后卡片回到默认样式，键盘保留焦点提示。 周报会话提供 Markdown、PPTX 和项目空间入口。根 npm run gate 通过，Chrome 923×803 实测浏览器导航、PPTX 预览入口及下载、Markdown 预览。在线页面仍为本地示例。
+
+## 桌面制品面板导航（2026-12-09）
+
+桌面右侧 Tab 宽度范围调整为 144–256px，在线和文件分别复用制品卡片的蓝色 Globe 和 File 图标。系统链接保留浏览器导航，飞书文档显示本地示例页头，Markdown 保留文件名和下载栏，其他文件直接预览。容器导航图标按钮悬停显示名称。 从系统页面打开飞书示例时单开制品 Tab，保留原浏览历史。根 npm run gate 与 git diff --check 通过。Chrome 923×803 验证 Tab 图标、导航 Tooltip、飞书页头、PPTX 和 Markdown 工具栏。
+
+## 桌面制品导航与图标（2026-12-09）
+
+飞书示例使用静态文档页头，包含标题路径、权限、修改日期与分享和编辑等示意控件，按面板宽度显示。飞书卡片和 Tab 均为蓝色 FileText，系统链接为蓝色 Globe，本地文件为 File。卡片图标底色使用对应的浅蓝或中性色。浏览器导航将刷新和在浏览器打开置于地址框右侧，外开使用 SquareArrowOutUpRight。 根 npm run gate 与 git diff --check 通过，Chrome 923×803 验证了飞书卡片和 Tab 图标、静态页头、导航按钮位置及 Tooltip。
+
+## 制品 Tab 横向滚动（2026-12-09）
+
+右侧制品 Tab 保留 144–256px 宽度范围，超出可用宽度时横向滚动。自动在打开、切换、关闭制品或面板尺寸变化时把当前 Tab 完整滚入视野。 Chrome 923×803 验证多 Tab 溢出时新打开的末尾 Tab 完整可见，重新选中靠前 Tab 时反向滚动。npm run gate 与 git diff --check 通过。
+
+2026-12-09：制品 Tab 固定为 238px。Chrome 923×803 验证首尾 Tab 均为 238px，自动横向滚动后完整可见。npm run gate 与 git diff --check 通过。
+
+2026-12-09：制品 Tab 的横向滚动条贴着底部分隔线，仅在鼠标悬停 Tab 栏时显示。Chromium 和 WebKit 使用 3px 滚动条，Firefox 使用原生细滚动条。 Chrome 923×803 验证悬停显隐、3px 高度、底部对齐与当前 Tab 自动滚动。npm run gate 与 git diff --check 通过。
+
+2026-12-09：制品 Tab 在顶部栏内垂直居中，高度保持 36px，底部滚动条显隐及溢出状态不改变标签位置。 Chrome 923×803 验证滚动条显隐及禁用滚动时位置和高度一致，保留自动滚动与底部分隔线对齐。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面在线制品卡片第二行按类型显示「飞书文档」或「链接」。Chrome 923×803 验证两类标签和文件大小。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面对话输入框下方复用默认提示「以上内容由AI生成」。Chrome 已验证底部提示，npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面右侧制品并排空间不足时，左侧保留 52px 图标栏。展开以浮层显示 240px 桌面导航，窄于 792px 时制品使用全屏。 Chrome 验证 923px 的图标栏、浮层和 Esc，791px 制品全屏，1000px 桌面停靠，600px 移动抽屉。npm run gate、治理检查与 git diff --check 通过。
+
+2026-12-10：桌面新增预置对话「专家市场上线 · 宣传素材」。助手的图片与视频产出直接以缩略图呈现，视频封面带播放图标。点击分别打开图片查看器与遮罩视频播放器，视频支持播放、暂停、进度定位及全屏，点击遮罩或按 Esc 可关闭。 本地 9 秒无声 MP4 使用现有三张专家主题图合成。Chrome 923px 与 390px 验证缩略图、图片查看器、视频播放、Esc 和遮罩关闭。npm run gate 与 git diff --check 通过。
+
+2026-12-10：移除桌面图片查看器底部提示文字。Chrome 验证提示已移除且 Esc 可关闭，npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面图片和视频共用全屏媒体查看器，顶栏右侧统一提供下载与关闭。下载保存原文件，图片保留缩放旋转，视频使用原生播放控件。 Chrome 验证两类下载按钮位置一致、WebP 和 MP4 原文件名、图片快捷键缩放、视频播放、关闭按钮、Esc 与窄屏遮罩关闭。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面图片缩略图悬停时显示半透明遮罩反馈和放大镜光标。图片与视频缩略图悬停时在右下角显示独立下载入口，使用「下载」Tooltip。键盘聚焦下载按钮时可见，无悬停能力的设备上常显。 Chrome 验证遮罩和光标、下载入口显隐、Tooltip、原文件名及下载不触发查看器。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面图片和视频用 1:1 缩略图并保持素材比例裁切。缩略图右下角的下载按钮为 32px，缩略图和查看器的媒体下载仅作交互示意。全屏媒体顶栏隐藏格式标签，按钮悬停显示名称。 「专家市场上线 · 宣传素材」预置对话加入两张用户参考图，任务耗时显示 12 秒。 Chrome 验证缩略图尺寸、两张参考图、耗时、顶栏 Tooltip、点击下载无下载事件。npm run gate、治理检查和 git diff --check 通过。
+
+2026-12-10：桌面图片和视频产出缩略图为 192px 正方形，窄容器内等比收缩。用户输入图片使用独立的 72px 带边框样式，右对齐，不显示产出下载按钮。 Chrome 实测两种尺寸及用户预览，确认标注的 L1 按钮显示「任务耗时 12秒」。npm run gate 与 git diff --check 通过。
+
+2026-12-10：去掉桌面用户上传图片 72px 缩略图的外边框。Chrome 验证两张附图无边框，键盘焦点可见且 Enter 可预览。npm run gate 与 git diff --check 通过。
+
+2026-12-10：从「专家市场上线 · 宣传素材」回复删去「每个主题停留 3 秒」。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面文件制品卡片与右侧 Tab 按文件扩展名共用图标映射。Word 类用 FileText，Excel 和 CSV 类用 TableProperties，PPT 类用 Presentation，其余用 File。 Chrome 验证 Markdown、DOCX、XLSX、PPTX 的卡片与 Tab 图标，npm run gate 和 git diff --check 通过。
+
+2026-12-10：桌面智能体回复操作栏在点踩后显示「重新生成」。点击会将对应轮次的用户原文、附件和专家上下文重新送入当前对话的发送流程，追加新的执行过程及回复。执行中或等待审批时禁用。 宣传素材场景增加关键词，便于通过同一发送流程再次执行。Chrome 验证 Tooltip、执行中禁用、两张参考图重发、原回复保留及新回复追加。npm run gate 与 git diff --check 通过。
+
+2026-12-10：移除桌面图片查看器旋转按钮。Chrome 验证旋转入口已移除，放大和重置缩放正常。npm run gate 与 git diff --check 通过。
+
+2026-12-10：桌面图片与视频产出缩略图缩至 160px。Chrome 验证 160×160、媒体预览和 72px 用户参考图，npm run gate 与 git diff --check 通过。
+
+2026-12-10：本次 Git 同步范围为 12 月 9–10 日桌面端对话与制品改动、配套样例和文档。开发核对见 [飞书版本改动范围与验收清单](https://hisense.feishu.cn/docx/J3pNdffWNoJOkvxQwNLcaAmynpc)。提交前根 npm run gate 通过。

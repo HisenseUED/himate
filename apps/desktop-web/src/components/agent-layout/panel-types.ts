@@ -18,6 +18,7 @@ export type PanelView =
       type: "browser"
       title: string
       url: string
+      provider?: "feishu"
       description?: string
       source?: string
     }
@@ -26,6 +27,7 @@ export type PanelView =
       title: string
       fileName: string
       content: string
+      asset?: { download: string; preview: string }
       fileType?: string
     }
 
@@ -39,12 +41,18 @@ export type ImageView = {
   fileType?: string
 }
 
-/**
- * 执行 Badge 可以打开的产物：
- * - `PanelView` 进右侧独立面板的容器 Tab；
- * - `ImageView` 走蒙层图片查看器。
- */
-export type ArtifactTarget = PanelView | ImageView
+export type VideoView = {
+  type: "video"
+  title: string
+  fileName: string
+  src: string
+  poster: string
+}
+
+export type MediaView = ImageView | VideoView
+
+/** 图片和视频使用模态查看器，其他制品进入右侧面板。 */
+export type ArtifactTarget = PanelView | MediaView
 
 /** 独立面板顶部 Tab 中的一个容器实例 */
 export type PanelTab = { id: string } & PanelView
