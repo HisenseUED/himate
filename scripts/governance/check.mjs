@@ -20,7 +20,7 @@ const required = [
   'docs/decisions/README.md', 'docs/decisions/template.md',
   'docs/decisions/0001-repository-governance-and-app-isolation.md',
   'docs/decisions/0002-platform-specific-app-directories.md',
-  'docs/archive/README.md', 'docs/reference/UED-员工智能工作台V1.0.md',
+  'docs/archive/README.md',
   'docs/figma/asset-manifest.json',
   'apps/mobile/package.json', 'apps/mobile/index.html', 'apps/mobile/vite.config.ts',
   'apps/mobile/src/App.tsx', 'apps/mobile/scripts/check-tokens.mjs',

@@ -5,9 +5,9 @@
 ## 设计来源
 
 - 基础：Pangea 沉浸式 Agent 模板及其交互约束，关系见 [pangea-relation.md](../pangea-relation.md)。
-- Figma 文件 `FIGMA_FILE_KEY`，各模块节点号写在对应 rules 文件。
+- 设计稿在维护者的 Figma 文件中（文件链接不入库），各模块节点号写在对应 rules 文件。
 - 素材必须下载为本地文件（桌面 `apps/desktop-web/public/figma-home/`，清单 `docs/figma/asset-manifest.json`；移动 `apps/mobile/public/figma-home/`），保留比例与原位置，SVG 用固有尺寸，不用临时下载 URL。
-- `docs/reference/UED-员工智能工作台V1.0.md` 为上游参考，部分旧行为与用户后续确认不同。发现冲突先核实，不回退用户已确认的交互。
+- 原始 UED 文档为企业内部资料，不在仓库中；其中部分旧行为与用户后续确认不同，以本 skill 规则为准。
 
 ## Mock 边界
 

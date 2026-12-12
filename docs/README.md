@@ -34,7 +34,7 @@
 
 ## 参考与证据
 
-- [原始 UED 文档](reference/UED-员工智能工作台V1.0.md)：上游参考，部分描述早于当前实现。
+- 原始 UED 文档为企业内部资料，不在仓库中，由维护者另行保管。
 - [Figma 素材清单](figma/asset-manifest.json)：本地 URL 和原始文件大小；资源在 `apps/desktop-web/public/figma-home/`。
 - [Figma 新对话页对照截图](screenshots/new-conversation-figma.png)：设计稿还原阶段的历史截图，晚于它的交互变更以设计契约为准。
 - [我的智能体设计稿还原截图](screenshots/my-agents-figma-4995.png)：节点 4995:177428 对应的新区块。
