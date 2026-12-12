@@ -19,7 +19,7 @@ import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 import { createLocalFilePreview, fileTypeLabel, formatFileSize } from "./file-meta"
 import { contextIcons, type ContextType } from "./icon-registry"
-import { formatInlineTag, INLINE_TAG_CLASS } from "./inline-tag"
+import { formatInlineTag } from "./inline-tag"
 import { IconButton } from "./icon-button"
 import { ExpertAvatar, LibraryFileIcon, type ExpertVisualKey } from "./resource-visuals"
 import type { ArtifactTarget } from "./panel-types"
@@ -28,20 +28,13 @@ export type ContextItem = { id: string; label: string; type: ContextType; size?:
 
 type UploadItem = { id: string; name: string; size: number }
 
-/** 会以内联标签形式插入输入框的上下文类型；专家仍显示在底部操作行 */
-const inlineContextTypes = ["文件库", "最近的对话", "技能"] as const
-type InlineContextType = (typeof inlineContextTypes)[number]
-
 const defaultExpertOptions = summonableExperts.map((expert) => expert.name)
 /** 专家头像图片与专家页一致，按名称从目录取 */
 const expertAvatarSrc = (name: string) => expertCatalog.find((expert) => expert.name === name)?.avatar
 type ContextMenu = { label: Exclude<ContextType, "upload" | "连接器">; items: string[] }
 
 const defaultContextMenus: ContextMenu[] = [
-  { label: "文件库", items: ["差旅管理办法_示例.md", "项目推进会原始记录_示例.md", "项目任务清单_示例.md"] },
-  { label: "最近的对话", items: ["差旅报销制度与申请要点", "企业工作台项目周报", "第三季度区域业务分析"] },
   { label: "专家", items: [...defaultExpertOptions] },
-  { label: "技能", items: ["深度研究", "文档总结", "数据可视化"] },
 ]
 
 function createContextMenus(expertOptions: readonly string[] = defaultExpertOptions): ContextMenu[] {
@@ -49,19 +42,7 @@ function createContextMenus(expertOptions: readonly string[] = defaultExpertOpti
 }
 
 /**
- * 输入框快捷键：`/` 引用能力，`@` 引用上下文。
- * 只收录能以 badge 形式插入输入框的类型，因此不含专家、连接器和本地文件。
- */
-const triggerMenus = {
-  "/": { hint: "能力", types: ["技能"] satisfies InlineContextType[] },
-  "@": { hint: "上下文", types: ["文件库", "最近的对话"] satisfies InlineContextType[] },
-} as const
-
-type TriggerKey = keyof typeof triggerMenus
-type TriggerState = { key: TriggerKey; node: Text; offset: number }
-
-/**
- * 引用菜单的展开方向由页面决定，同一页面内 `/` 与 `@` 必须一致：
+ * 「添加」菜单的展开方向由页面决定：
  * 对话页 Composer 在底部，向上展开；新对话页 Composer 居中，向下展开才不会被 Header 裁掉。
  */
 export type MenuSide = "above" | "below"
@@ -104,16 +85,13 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
   const [uncontrolledExpert, setUncontrolledExpert] = useState<string | null>(null)
   const [recording, setRecording] = useState(false)
   const [hasContent, setHasContent] = useState(false)
-  const [trigger, setTrigger] = useState<TriggerState | null>(null)
   const [enabledConnectors, setEnabledConnectors] = useState<Set<string>>(() => new Set())
   const fileInputRef = useRef<HTMLInputElement>(null)
   const editorRef = useRef<HTMLDivElement>(null)
   const lastFocusRequest = useRef(focusRequest)
-  const iconTemplatesRef = useRef<HTMLDivElement>(null)
   const savedRangeRef = useRef<Range | null>(null)
   const mediaStreamRef = useRef<MediaStream | null>(null)
   const contextMenus = createContextMenus(expertOptions)
-  const inlineMenus = contextMenus.filter((menu): menu is { label: InlineContextType; items: string[] } => inlineContextTypes.includes(menu.label as InlineContextType))
 
   const effectiveExpert = selectedExpert === undefined ? uncontrolledExpert : selectedExpert
   const experts: ContextItem[] = effectiveExpert ? [{ id: `专家-${effectiveExpert}`, label: effectiveExpert, type: "专家" }] : []
@@ -179,55 +157,8 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
     onSelectedExpertChange?.(expert)
   }
 
-  /** 在最后的光标位置插入内联标签，插入后补一个空格便于继续输入 */
-  const insertInlineTag = (label: string, type: InlineContextType) => {
-    const editor = editorRef.current
-    if (!editor) return
-
-    const tag = document.createElement("span")
-    tag.contentEditable = "false"
-    tag.dataset.tagLabel = label
-    tag.dataset.tagType = type
-    tag.className = INLINE_TAG_CLASS
-
-    const iconTemplate = iconTemplatesRef.current?.querySelector(`[data-icon-template="${type}:${CSS.escape(label)}"] svg`)
-    if (iconTemplate) tag.append(iconTemplate.cloneNode(true))
-    const text = document.createElement("span")
-    text.className = "truncate"
-    text.textContent = label
-    tag.append(text)
-
-    const spacer = document.createTextNode("\u00A0")
-    const range = savedRangeRef.current && editor.contains(savedRangeRef.current.commonAncestorContainer)
-      ? savedRangeRef.current
-      : (() => {
-        const end = document.createRange()
-        end.selectNodeContents(editor)
-        end.collapse(false)
-        return end
-      })()
-
-    range.deleteContents()
-    range.insertNode(spacer)
-    range.insertNode(tag)
-
-    const after = document.createRange()
-    after.setStartAfter(spacer)
-    after.collapse(true)
-    savedRangeRef.current = after.cloneRange()
-    editor.focus()
-    const selection = window.getSelection()
-    selection?.removeAllRanges()
-    selection?.addRange(after)
-    syncEditorState()
-  }
-
   const addContext = (label: string, type: ContextType) => {
-    if (type === "专家") {
-      setExpert(label)
-      return
-    }
-    if (inlineContextTypes.includes(type as InlineContextType)) insertInlineTag(label, type as InlineContextType)
+    if (type === "专家") setExpert(label)
   }
 
   const saveSelection = () => {
@@ -235,36 +166,6 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
     if (!selection || selection.rangeCount === 0) return
     const range = selection.getRangeAt(0)
     if (editorRef.current?.contains(range.commonAncestorContainer)) savedRangeRef.current = range.cloneRange()
-  }
-
-  /**
-   * 检测光标前一个字符是否为 `/` 或 `@`，是则打开对应的引用菜单。
-   * 要求触发符位于行首或空白之后，避免 a/b、邮箱这类正常输入误触发。
-   */
-  const detectTrigger = () => {
-    const selection = window.getSelection()
-    const node = selection?.anchorNode
-    if (!selection?.isCollapsed || !(node instanceof Text) || !editorRef.current?.contains(node)) {
-      setTrigger(null)
-      return
-    }
-    const offset = selection.anchorOffset - 1
-    const char = node.data[offset]
-    const before = offset > 0 ? node.data[offset - 1] : ""
-    const atBoundary = offset === 0 || /\s|\u00A0/.test(before)
-    if (offset >= 0 && atBoundary && (char === "/" || char === "@")) setTrigger({ key: char as TriggerKey, node, offset })
-    else setTrigger(null)
-  }
-
-  /** 选中引用项：用标签替换掉触发符本身 */
-  const insertAtTrigger = (label: string, type: InlineContextType) => {
-    if (!trigger) return
-    const range = document.createRange()
-    range.setStart(trigger.node, trigger.offset)
-    range.setEnd(trigger.node, trigger.offset + 1)
-    savedRangeRef.current = range
-    setTrigger(null)
-    insertInlineTag(label, type)
   }
 
   const toggleRecording = async () => {
@@ -298,17 +199,7 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
 
   return (
     <div className="relative w-full">
-      {trigger && <TriggerMenu menus={contextMenus} triggerKey={trigger.key} side={menuSide} onSelect={insertAtTrigger} />}
       <div className="flex max-h-52 w-full flex-col overflow-hidden rounded-3xl border bg-background shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] focus-within:border-input min-[660px]:max-h-60">
-      {/* 内联标签图标模板：插入标签时克隆这里的 SVG，保证与菜单图标一致 */}
-      <div ref={iconTemplatesRef} className="hidden" aria-hidden="true">
-        {inlineMenus.flatMap(({ items, label: type }) => items.map((item) => {
-          const ContextIcon = contextIcons[type]
-          return <span key={`${type}:${item}`} data-icon-template={`${type}:${item}`}>
-            {type === "文件库" ? <LibraryFileIcon fileName={item} className="size-3.5" /> : <ContextIcon className="size-3.5 shrink-0" />}
-          </span>
-        }))}
-      </div>
 
       <div className="min-h-0 overflow-y-auto">
         {uploads.length > 0 && <UploadRow uploads={uploads} onRemove={(id) => setUploads((items) => items.filter((item) => item.id !== id))} />}
@@ -323,16 +214,11 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
             }
             suppressContentEditableWarning
             className={cn("min-h-12 w-full whitespace-pre-wrap break-words text-base leading-6 outline-none", appearance === "welcome" && "min-h-6", recording && "invisible", disabled && "cursor-not-allowed opacity-50")}
-            onInput={() => { syncEditorState(); detectTrigger() }}
-            onKeyUp={() => { saveSelection(); detectTrigger() }}
-            onMouseUp={() => { saveSelection(); setTrigger(null) }}
-            onBlur={() => { saveSelection(); setTrigger(null) }}
+            onInput={syncEditorState}
+            onKeyUp={saveSelection}
+            onMouseUp={saveSelection}
+            onBlur={saveSelection}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && trigger) {
-                event.preventDefault()
-                setTrigger(null)
-                return
-              }
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault()
                 send()
@@ -376,49 +262,6 @@ export function Composer({ appearance = "welcome", placeholder = "发送消息�
         </div>
       </div>
       </div>
-    </div>
-  )
-}
-
-/**
- * `/` 与 `@` 的引用菜单：与 Composer 同宽，浮在其上方，按分组排列。
- * onMouseDown 阻止默认行为以避免点击时输入框失焦，否则 blur 会先关掉菜单。
- */
-function TriggerMenu({ menus, onSelect, side, triggerKey }: { menus: ContextMenu[]; onSelect: (label: string, type: InlineContextType) => void; side: MenuSide; triggerKey: TriggerKey }) {
-  const { hint, types } = triggerMenus[triggerKey]
-  const groups = types.map((type) => ({ type, items: menus.find((menu) => menu.label === type)?.items ?? [] }))
-
-  return (
-    <div
-      role="listbox"
-      aria-label={`引用${hint}`}
-      className={cn(
-        "absolute left-0 z-30 max-h-72 w-full overflow-y-auto rounded-2xl border bg-popover p-1.5 shadow-lg",
-        side === "below" ? "top-full mt-2" : "bottom-full mb-2",
-      )}
-      onMouseDown={(event) => event.preventDefault()}
-    >
-      {groups.map(({ items, type }) => {
-        const ContextIcon = contextIcons[type]
-        return (
-          <div key={type} className="pb-1 last:pb-0">
-            <p className="px-2.5 py-1.5 text-xs text-muted-foreground">{type} ({items.length})</p>
-            {items.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="option"
-                aria-selected="false"
-                className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none"
-                onClick={() => onSelect(item, type)}
-              >
-                {type === "文件库" ? <LibraryFileIcon fileName={item} /> : <ContextIcon className="size-4 shrink-0" />}
-                <span className="min-w-0 truncate">{item}</span>
-              </button>
-            ))}
-          </div>
-        )
-      })}
     </div>
   )
 }
