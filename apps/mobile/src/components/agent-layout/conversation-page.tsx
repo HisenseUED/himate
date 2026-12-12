@@ -11,6 +11,8 @@ import type { AppConfig, ArtifactTarget, MessageAttachment } from "@/agent-ui/im
 type ConversationPageProps = {
   config: AppConfig
   createDraftScene: (content: string, expert?: string, attachments?: MessageAttachment[]) => NonNullable<Conversation["scene"]>
+  onSceneChange: (conversation: Conversation, scene: NonNullable<Conversation["scene"]>) => void
+  onDelete: (conversation: Conversation) => void
   conversation: Conversation
   isSidebarDocked: boolean
   onNewChat: () => void
@@ -22,7 +24,7 @@ type ConversationPageProps = {
   pinned: boolean
 }
 
-export function ConversationPage({ config, conversation, createDraftScene, isSidebarDocked, onApprovalStatusChange, onNewChat, onOpenArtifact, onOpenSidebar, onPinnedChange, onRename, pinned }: ConversationPageProps) {
+export function ConversationPage({ config, conversation, createDraftScene, onSceneChange, onDelete, isSidebarDocked, onApprovalStatusChange, onNewChat, onOpenArtifact, onOpenSidebar, onPinnedChange, onRename, pinned }: ConversationPageProps) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [titleTruncated, setTitleTruncated] = useState(false)
   const scene = conversation.scene ?? createDraftScene(conversation.initialMessage || conversation.title, conversation.expert)
@@ -49,7 +51,7 @@ export function ConversationPage({ config, conversation, createDraftScene, isSid
             <TooltipContent side="bottom">新对话</TooltipContent>
           </Tooltip>
           <GlassGroupDivider />
-          <ConversationMoreMenu conversation={conversation} pinned={pinned} onPinnedChange={onPinnedChange} onRename={onRename} />
+          <ConversationMoreMenu conversation={conversation} pinned={pinned} onPinnedChange={onPinnedChange} onRename={onRename} onDelete={onDelete} />
         </GlassActionGroup>
       </header>
 
@@ -57,8 +59,9 @@ export function ConversationPage({ config, conversation, createDraftScene, isSid
         approvalStatus={conversation.approvalStatus}
         composerExpertOptions={config.composerExpertOptions}
         composerExpertVisualKeys={config.composerExpertVisualKeys}
-        composerQuickExpertIds={config.welcome.expertIds}
         scene={scene}
+        createDraftScene={createDraftScene}
+        onSceneChange={(updated) => onSceneChange(conversation, updated)}
         showConnectorSelect={config.showConnectorSelect ?? true}
         identity={config.identity}
         experts={config.experts}
@@ -71,7 +74,7 @@ export function ConversationPage({ config, conversation, createDraftScene, isSid
 }
 
 
-function ConversationMoreMenu({ conversation, onPinnedChange, onRename, pinned }: { conversation: Conversation; onPinnedChange: (conversation: Conversation, pinned: boolean) => void; onRename: (conversation: Conversation) => void; pinned: boolean }) {
+function ConversationMoreMenu({ conversation, onDelete, onPinnedChange, onRename, pinned }: { conversation: Conversation; onDelete: (conversation: Conversation) => void; onPinnedChange: (conversation: Conversation, pinned: boolean) => void; onRename: (conversation: Conversation) => void; pinned: boolean }) {
   return (
     <DropdownMenu>
       <Tooltip>
@@ -82,7 +85,7 @@ function ConversationMoreMenu({ conversation, onPinnedChange, onRename, pinned }
         <DropdownMenuItem onClick={() => onRename(conversation)}><Pencil />重命名</DropdownMenuItem>
         <DropdownMenuItem onClick={() => onPinnedChange(conversation, !pinned)}>{pinned ? <PinOff /> : <Pin />}{pinned ? "取消置顶" : "置顶"}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive"><Trash2 />删除对话</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={() => onDelete(conversation)}><Trash2 />删除对话</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

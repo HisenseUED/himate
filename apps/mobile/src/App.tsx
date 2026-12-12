@@ -16,6 +16,7 @@ import { scenes } from "./components/agent-layout/scenes";
 
 // Agent 模式的会话列表沿用 pangea-design-ai 沉浸式模板示例；审批态由场景末轮自动派生
 const initialPinnedConversations = [
+  { id: "policy", title: "差旅报销制度与申请要点" },
   { id: "pinned-1", title: "如果用一个符号元素形容报表，应该用什么最形象" },
 ];
 const initialConversations = [

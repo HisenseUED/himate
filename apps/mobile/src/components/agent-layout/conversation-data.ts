@@ -1,4 +1,5 @@
-import { businessReport, expertMarketImage, expertMarketVideo, meetingReport, meetingSource, officeAttachment, onlineArtifacts, weeklyReport, weeklySource } from "./panel-data"
+import { businessReport, expertMarketImage, expertMarketVideo, meetingReport, meetingSource, officeAttachment, onlineArtifacts, policyReport, policySource, weeklyReport, weeklySource } from "./panel-data"
+import { matchTrigger } from "@/agent-ui/script-engine/match"
 export type ExecutionStatus = "completed" | "running" | "waiting"
 import type { ConfirmBlockPayload, FollowUpSuggestionsPayload } from "@/agent-ui/conversation"
 import { agentGuidelineFile, automationScreenshotImage, brandFinancialSearch, coffeeIndustryResearchReport, coffeeKeywordSearch, coffeeMarketSearch, coffeeReportFile, coffeeStatsPage, deviceScreenshotImage, freshDrinkWhitepaperFile, googleHomeSearch, homeScreenshotImage, luckinFinancialFile, meetingNotesFile, mijiaErrorSearch, reportIconSearch, taskListFile, wcagFeedbackSearch } from "./panel-data"
@@ -337,6 +338,17 @@ export const conversationScenes: Record<string, ConversationScene> = {
       },
     },
   ] },
+  "policy": { trigger: { type: "keyword", patterns: ["差旅报销", "报销要点", "差旅检查"] }, turns: [{
+    id: "policy-turn", expert: "差旅专家",
+    user: { content: "查询差旅报销制度，整理申请与报销要点", timestamp: "10月21日 09:10" },
+    execution: { status: "completed", summary: "已整理申请流程与报销检查清单", duration: "3秒", steps: [
+      step("policy-read", "查阅示例差旅管理办法", "在示例知识库中检索「差旅」「报销」，命中《差旅管理办法_示例》，内容覆盖适用范围、出行前、费用与凭证、报销流程四部分。", policySource),
+      step("policy-extract", "提取申请、凭证与报销要求", "出行前需填写目的、地点、时间与预算，经直属负责人审批后再预订；城际交通、住宿、市内交通、餐费四类费用各有对应凭证。制度未给出金额标准和报销时限，需提示以企业规定为准。"),
+      step("policy-deliver", "整理差旅检查清单", "按出行前、返程后两个阶段整理成 9 项检查，并单列待企业确认的事项。", policyReport),
+    ] },
+    assistant: { content: "根据示例制度，差旅报销有三个重点：**先审批再预订、票据与行程对应、返程后分类整理凭证**。完整要点已整理成检查清单。\n\n此处为演示制度，实际金额标准、报销时限请以所在企业规定为准。", timestamp: "10月21日 09:10", attachments: [{ id: "policy-result", name: policyReport.fileName, size: 2410, target: policyReport }] },
+    productBlock: followUps("policy", ["把报销要点整理成差旅检查清单", "整理会议纪要，提炼结论和行动项"]),
+  }] },
   "meeting": { trigger: { type: "keyword", patterns: ["整理会议", "会议纪要", "会议行动项"] }, turns: [{
     id: "meeting-turn",
     user: { content: "整理会议纪要，提炼结论和行动项", timestamp: "10月21日 14:30" },
@@ -406,5 +418,16 @@ export const conversationScenes: Record<string, ConversationScene> = {
 }
 
 export function createDraftScene(message: string, expert?: string, attachments: MessageAttachment[] = []): ConversationScene {
-  return { turns: [{ id: "draft-turn", expert, user: { content: message, attachments, timestamp: formatTimestamp() }, execution: { status: "running", summary: "正在理解你的需求", duration: "刚刚", steps: [{ id: "draft-step", title: "分析问题并规划执行步骤", status: "running" }] } }] }
+  const available = Object.entries(conversationScenes).map(([id, scene]) => ({ id, ...scene }))
+  const matched = matchTrigger(message, available)
+  const timestamp = formatTimestamp()
+  if (matched) return { turns: matched.turns.map((turn, index) => ({ ...turn, expert: expert ?? turn.expert, id: `${turn.id}-${Date.now()}`, user: index === 0 ? { content: message, attachments, timestamp } : turn.user, assistant: turn.assistant ? { ...turn.assistant, timestamp } : undefined })) }
+  const brief: ArtifactTarget = {
+    type: "file-preview", title: "任务需求记录", fileName: "任务需求记录.md", fileType: "Markdown · 任务草稿",
+    content: `# 任务需求记录\n\n## 你的目标\n${message}\n\n## 已附资料\n${attachments.length ? attachments.map((file) => `- ${file.name}`).join("\n") : "尚未提供附件。"}\n\n## 下一步\n当前为前端演示，可以体验制度查询、会议纪要、项目周报及业务分析。此记录仅保存任务描述，尚未执行实际业务处理或读取附件内容。`,
+  }
+  return { turns: [{ id: `draft-turn-${Date.now()}`, expert, user: { content: message, attachments, timestamp }, execution: { status: "completed", summary: "已整理任务描述，尚未执行业务处理", steps: [
+    step("draft-record", "记录目标与附件信息", `未匹配到可演示的业务场景，已记录目标描述${attachments.length ? `及 ${attachments.length} 个附件的文件名与大小` : "，本次未附文件"}；未调用业务系统，也未读取附件内容。`),
+    step("draft-deliver", "生成任务需求记录", "整理为任务需求记录，列出目标、已附资料和当前可体验的演示任务。", brief),
+  ] }, assistant: { content: "已将你的目标整理成任务需求记录。当前是前端演示，支持制度查询、会议纪要、项目周报和业务分析；这条请求尚未进行实际业务处理，附件也尚未解析。可以继续选择下方演示任务。", timestamp, attachments: [{ id: "draft-result", name: "任务需求记录.md", size: new TextEncoder().encode(brief.content).length, target: brief }] }, productBlock: followUps("draft", ["整理会议纪要，提炼结论和行动项", "分析业务数据，找出增长机会"]) }] }
 }

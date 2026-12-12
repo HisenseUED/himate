@@ -83,6 +83,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const [pinnedConversations, setPinnedConversations] = useState<Conversation[]>(() => initialPinnedConversations.map(withDerivedApproval))
   const [conversations, setConversations] = useState<Conversation[]>(() => initialConversations.map(withDerivedApproval))
   const [renamingConversation, setRenamingConversation] = useState<Conversation | null>(null)
+  const [deletingConversation, setDeletingConversation] = useState<Conversation | null>(null)
   const [renameTitle, setRenameTitle] = useState("")
   const [readConversationIds, setReadConversationIds] = useState<Set<string>>(() => new Set())
   const [darkMode, setDarkMode] = useState(readStoredDarkMode)
@@ -93,6 +94,8 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const [expertsVisible, setExpertsVisible] = useState(false)
   const [expertsReturnToHome, setExpertsReturnToHome] = useState(false)
   const [scheduledExpertIds, setScheduledExpertIds] = useState<string[]>(initialScheduledExpertIds)
+  const createDelegatedDraftScene: typeof createDraftScene = (content, manualExpert, attachments) =>
+    createDraftScene(content, resolveDelegatedExpert(content, manualExpert, scheduledExpertIds, expertCatalog), attachments)
   const [summonedExpert, setSummonedExpert] = useState<{ name: string; key: number } | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
@@ -143,6 +146,20 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
     }
   }
 
+  const deleteConversation = () => {
+    if (!deletingConversation) return
+    const id = deletingConversation.id
+    setPinnedConversations((items) => items.filter((item) => item.id !== id))
+    setConversations((items) => items.filter((item) => item.id !== id))
+    setReadConversationIds((ids) => {
+      const next = new Set(ids)
+      next.delete(id)
+      return next
+    })
+    if (activeConversation?.id === id) openConversation(null)
+    setDeletingConversation(null)
+    toast.success("对话已删除")
+  }
   const startRenaming = (conversation: Conversation) => {
     setRenamingConversation(conversation)
     setRenameTitle(conversation.title)
@@ -383,6 +400,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
               expertsActive={expertsVisible}
               onNewChat={() => openConversation(null)}
               onPinnedChange={changePinnedState}
+              onDelete={setDeletingConversation}
               onRename={startRenaming}
               onSelectConversation={openConversation}
               readConversationIds={readConversationIds}
@@ -421,7 +439,14 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           <ChatWorkspace
             config={config}
             summonedExpert={summonedExpert}
-            createDraftScene={createDraftScene}
+            createDraftScene={createDelegatedDraftScene}
+            onSceneChange={(conversation, scene) => {
+              const update = (items: Conversation[]) => items.map((item) => item.id === conversation.id ? { ...item, scene } : item)
+              setConversations(update)
+              setPinnedConversations(update)
+              setActiveConversation((current) => current?.id === conversation.id ? { ...current, scene } : current)
+            }}
+            onDelete={setDeletingConversation}
             activeConversation={activeConversation}
             isSidebarDocked={sidebarDocked}
             onNewChat={() => openConversation(null)}
@@ -524,6 +549,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
                 setSidebarDrawerOpen(false)
               }}
               onPinnedChange={changePinnedState}
+              onDelete={setDeletingConversation}
               onRename={startRenaming}
               onSelectConversation={(conversation) => {
                 openConversation(conversation)
@@ -563,6 +589,18 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
                 <Button type="submit" className="h-9 min-w-18" disabled={!renameTitle.trim()}>确认</Button>
               </DialogFooter>
             </form>
+          </DialogContent>
+        </Dialog>
+        <Dialog open={Boolean(deletingConversation)} onOpenChange={(open) => { if (!open) setDeletingConversation(null) }}>
+          <DialogContent className="rounded-2xl sm:max-w-[400px]">
+            <DialogHeader>
+              <DialogTitle>删除对话？</DialogTitle>
+              <DialogDescription className="break-words">确认删除“{deletingConversation?.title}”？删除后将从本次演示的对话列表移除。</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose render={<Button variant="outline" />}>取消</DialogClose>
+              <Button variant="destructive" onClick={deleteConversation}>删除对话</Button>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
         {/* 用 src 作为挂载 key，切换图片时自然回到默认缩放 */}

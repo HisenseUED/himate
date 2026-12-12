@@ -20,10 +20,8 @@ import { ALBUM_FAIL_ONCE_INDEX, albumSamples, cameraSamples, UPLOAD_DURATION, ty
 const ExpertEntryIcon = contextIcons.专家
 
 export type MobileComposerProps = {
-  /** 全部可选专家，「更多」面板列出全部 */
+  /** 可选专家（视觉映射用；「+ → 专家」列出的是已安装名单） */
   experts: readonly WelcomeExpert[]
-  /** 快捷行直接展示的专家 id，其余进入「更多」 */
-  quickExpertIds: readonly string[]
   draft: string
   onDraftChange: (value: string) => void
   selectedExpert: string | null

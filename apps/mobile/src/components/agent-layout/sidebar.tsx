@@ -98,6 +98,7 @@ type AgentSidebarProps = {
   showThemeToggle?: boolean
   onNewChat: () => void
   onPinnedChange: (conversation: Conversation, pinned: boolean) => void
+  onDelete?: (conversation: Conversation) => void
   onRename: (conversation: Conversation) => void
   onSelectConversation: (conversation: Conversation) => void
   pinnedConversations: Conversation[]
@@ -109,6 +110,7 @@ export type ConversationHistoryListProps = {
   activeConversationId?: string | null
   conversations: Conversation[]
   onPinnedChange?: (conversation: Conversation, pinned: boolean) => void
+  onDelete?: (conversation: Conversation) => void
   onRename?: (conversation: Conversation) => void
   onSelectConversation: (conversation: Conversation) => void
   pinnedConversations: Conversation[]
@@ -149,6 +151,7 @@ export function AgentSidebar({
   expertsActive = false,
   onNewChat,
   onPinnedChange,
+  onDelete,
   onRename,
   onSelectConversation,
   pinnedConversations,
@@ -221,6 +224,7 @@ export function AgentSidebar({
           activeConversationId={activeConversationId}
           conversations={conversations}
           onPinnedChange={onPinnedChange}
+          onDelete={onDelete}
           onRename={onRename}
           onSelectConversation={onSelectConversation}
           pinnedConversations={pinnedConversations}
@@ -264,6 +268,7 @@ export function ConversationHistoryList({
   activeConversationId = null,
   conversations,
   onPinnedChange = () => undefined,
+  onDelete,
   onRename = () => undefined,
   onSelectConversation,
   pinnedConversations,
@@ -289,10 +294,10 @@ export function ConversationHistoryList({
   return (
     <div className="flex min-h-0 w-full flex-col">
       {pinnedConversations.length > 0 && (
-        <ConversationGroup drawer={drawer} label="已置顶" open={pinnedOpen} onOpenChange={setPinnedOpen} conversations={pinnedConversations} onPinnedChange={onPinnedChange} onRename={onRename} onSelectConversation={onSelectConversation} activeConversationId={activeConversationId} readConversationIds={readConversationIds} pinned />
+        <ConversationGroup drawer={drawer} label="已置顶" open={pinnedOpen} onOpenChange={setPinnedOpen} conversations={pinnedConversations} onPinnedChange={onPinnedChange} onDelete={onDelete} onRename={onRename} onSelectConversation={onSelectConversation} activeConversationId={activeConversationId} readConversationIds={readConversationIds} pinned />
       )}
       {conversations.length > 0 && (
-        <ConversationGroup drawer={drawer} label="对话" open={conversationsOpen} onOpenChange={setConversationsOpen} conversations={conversations} onPinnedChange={onPinnedChange} onRename={onRename} onSelectConversation={onSelectConversation} activeConversationId={activeConversationId} readConversationIds={readConversationIds} />
+        <ConversationGroup drawer={drawer} label="对话" open={conversationsOpen} onOpenChange={setConversationsOpen} conversations={conversations} onPinnedChange={onPinnedChange} onDelete={onDelete} onRename={onRename} onSelectConversation={onSelectConversation} activeConversationId={activeConversationId} readConversationIds={readConversationIds} />
       )}
     </div>
   )
@@ -339,6 +344,7 @@ function ConversationGroup({
   label,
   onOpenChange,
   onPinnedChange,
+  onDelete,
   onRename,
   onSelectConversation,
   readConversationIds,
@@ -351,6 +357,7 @@ function ConversationGroup({
   label: string
   onOpenChange: (open: boolean) => void
   onPinnedChange: (conversation: Conversation, pinned: boolean) => void
+  onDelete?: (conversation: Conversation) => void
   onRename: (conversation: Conversation) => void
   onSelectConversation: (conversation: Conversation) => void
   readConversationIds: Set<string>
@@ -370,6 +377,7 @@ function ConversationGroup({
                 drawer={drawer}
                 pinned={pinned}
                 onPinnedChange={onPinnedChange}
+                onDelete={onDelete}
                 onRename={onRename}
                 onSelectConversation={onSelectConversation}
                 active={conversation.id === activeConversationId}
@@ -388,6 +396,7 @@ function ConversationMenuItem({
   conversation,
   drawer,
   onPinnedChange,
+  onDelete,
   onRename,
   onSelectConversation,
   pinned,
@@ -397,6 +406,7 @@ function ConversationMenuItem({
   conversation: Conversation
   drawer: boolean
   onPinnedChange: (conversation: Conversation, pinned: boolean) => void
+  onDelete?: (conversation: Conversation) => void
   onRename: (conversation: Conversation) => void
   onSelectConversation: (conversation: Conversation) => void
   pinned: boolean
@@ -500,7 +510,7 @@ function ConversationMenuItem({
             {pinned ? "取消置顶" : "置顶"}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive"><Trash2 />删除对话</DropdownMenuItem>
+          {onDelete && <DropdownMenuItem variant="destructive" onClick={() => onDelete(conversation)}><Trash2 />删除对话</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>

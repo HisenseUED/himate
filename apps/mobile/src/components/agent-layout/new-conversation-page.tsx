@@ -39,7 +39,6 @@ export function NewConversationPage({ config, initialExpert = null, isSidebarDoc
         <div className="mx-auto w-full max-w-3xl py-3">
           <MobileComposer
             experts={config.experts}
-            quickExpertIds={config.welcome.expertIds}
             draft={draft}
             onDraftChange={setDraft}
             selectedExpert={selectedExpert}

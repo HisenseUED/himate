@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, Copy, ThumbsDown, ThumbsUp } from "lucide-react"
+import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -107,9 +107,13 @@ export function FeedbackActions({ onFeedback }: { onFeedback?: (feedback: { reas
   </>
 }
 
-function MessageActionButton({ children, label, onClick }: { children: React.ReactNode; label: string; onClick: () => void }) {
+export function RegenerateAction({ disabled, onClick }: { disabled?: boolean; onClick: () => void }) {
+  return <MessageActionButton label="重新生成" disabled={disabled} onClick={onClick}><RotateCcw /></MessageActionButton>
+}
+
+function MessageActionButton({ children, disabled, label, onClick }: { children: React.ReactNode; disabled?: boolean; label: string; onClick: () => void }) {
   return <Tooltip>
-    <TooltipTrigger render={<IconButton aria-label={label} onClick={onClick}>{children}</IconButton>} />
+    <TooltipTrigger render={<IconButton aria-label={label} disabled={disabled} onClick={onClick}>{children}</IconButton>} />
     <TooltipContent>{label}</TooltipContent>
   </Tooltip>
 }

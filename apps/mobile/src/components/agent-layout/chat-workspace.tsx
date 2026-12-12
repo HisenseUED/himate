@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
 type ChatWorkspaceProps = {
   config: AppConfig
   createDraftScene: import("@/agent-ui/immersive/contracts").ImmersiveDraftSceneFactory
+  onSceneChange: (conversation: Conversation, scene: NonNullable<Conversation["scene"]>) => void
+  onDelete: (conversation: Conversation) => void
   activeConversation: Conversation | null
   /** HiMate 移动端：从专家页召唤的专家，新对话页按 key 重置并预选 */
   summonedExpert?: { name: string; key: number } | null
@@ -28,6 +30,8 @@ type ChatWorkspaceProps = {
 export function ChatWorkspace({
   config,
   createDraftScene,
+  onSceneChange,
+  onDelete,
   activeConversation,
   summonedExpert,
   activeConversationPinned,
@@ -53,6 +57,8 @@ export function ChatWorkspace({
         <ConversationPage
           config={config}
           createDraftScene={createDraftScene}
+          onSceneChange={onSceneChange}
+          onDelete={onDelete}
           conversation={activeConversation}
           pinned={activeConversationPinned}
           isSidebarDocked={isSidebarDocked}

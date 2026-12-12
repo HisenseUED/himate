@@ -79,15 +79,18 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
   const installedIds = installedExpertIds(scheduledIds, expertCatalog)
   // Tab 计数只算自行安装的专家，企业默认安装不计入（与桌面、安装额度口径一致）
   const personalCount = personalInstallationCount(installedIds, expertCatalog)
-  const keyword = query.trim()
-  const matches = (expert: Expert) => !keyword || [expert.name, expert.role, expert.description, ...expert.tags].some((text) => text.includes(keyword))
-  const lists = {
-    market: expertCatalog.filter((expert) => (scene === "全部" || expert.scene === scene) && matches(expert)),
-    mine: expertCatalog.filter((expert) => expert.mine && matches(expert)),
-    scheduled: expertCatalog.filter((expert) => installedIds.includes(expert.id) && (installSource === "全部" || (installSource === "企业默认安装") === Boolean(expert.enterpriseDefault)) && matches(expert)),
+  // 搜索口径与桌面一致：不区分大小写，匹配名称、适用角色、简介、场景与能力标签
+  const keyword = query.trim().toLowerCase()
+  const matches = (expert: Expert) => !keyword || [expert.name, expert.role, expert.description, expert.scene, ...expert.tags].some((text) => text.toLowerCase().includes(keyword))
+  const baseLists = {
+    market: expertCatalog.filter((expert) => scene === "全部" || expert.scene === scene),
+    mine: expertCatalog.filter((expert) => expert.mine),
+    scheduled: expertCatalog.filter((expert) => installedIds.includes(expert.id) && (installSource === "全部" || (installSource === "企业默认安装") === Boolean(expert.enterpriseDefault))),
   }
+  const lists = { market: baseLists.market.filter(matches), mine: baseLists.mine.filter(matches), scheduled: baseLists.scheduled.filter(matches) }
   const summon = (expert: Expert) => { setDetail(null); onSummon(expert) }
   const closeSearch = () => { setSearching(false); setQuery("") }
+  const clearSearch = () => { setQuery(""); searchInputRef.current?.focus() }
   const searchInputRef = useRef<HTMLInputElement>(null)
   useEffect(() => { if (searching) searchInputRef.current?.focus() }, [searching])
 
@@ -203,12 +206,20 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
               <ul className="mt-2 flex flex-col" aria-label={`${item.label}列表`}>
                 {lists[item.id].map((expert) => <ExpertRow key={expert.id} expert={expert} permission={permissionOf(expert)} onDetail={() => setDetail(expert)} onSummon={() => summon(expert)} onRequest={() => openRequest(expert)} />)}
               </ul>
-              {lists[item.id].length === 0 && (
+              {/* 空状态文案与桌面一致：有数据但搜索无结果，与 Tab 本身无数据分开 */}
+              {keyword && baseLists[item.id].length > 0 && lists[item.id].length === 0 && (
+                <div role="status" className="mt-4 flex min-h-56 flex-col items-center justify-center gap-2 px-4 text-center">
+                  <p className="text-base font-medium text-muted-foreground">未找到符合筛选的内容</p>
+                  <p className="text-sm text-muted-foreground">{item.id === "mine" ? "尝试更换关键词或清空搜索。" : "尝试切换分类或清空搜索。"}</p>
+                  <button type="button" className="mt-3 h-11 rounded-full bg-foreground px-5 text-sm font-medium text-background" onClick={clearSearch}>清空筛选</button>
+                </div>
+              )}
+              {baseLists[item.id].length === 0 && (
                 <div className="mt-4 flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-card px-4 text-center">
                   <UsersRound className="size-8 text-muted-foreground" />
-                  <p className="font-medium">{keyword ? "没有找到相关专家" : item.id === "scheduled" ? (installSource === "全部" ? "还没有安装的专家" : "暂无符合条件的专家") : item.id === "mine" ? "还没有发布的专家" : "暂无符合条件的专家"}</p>
-                  <p className="text-sm text-muted-foreground">{keyword ? "换个关键词试试。" : item.id === "scheduled" ? `从专家市场或我的专家中安装，最多自行安装 ${SCHEDULED_EXPERT_LIMIT} 位。` : "试试调整筛选条件，或稍后再来查看。"}</p>
-                  {item.id === "scheduled" && !keyword && <button type="button" className="h-10 rounded-full border px-4 text-sm font-medium" onClick={() => setTab("market")}>去专家市场</button>}
+                  <p className="font-medium">{item.id === "scheduled" ? (installSource === "我安装的" ? "还没有自行安装的专家" : "还没有安装的专家") : item.id === "mine" ? "还没有发布的专家" : "暂无符合条件的专家"}</p>
+                  <p className="text-sm text-muted-foreground">{item.id === "scheduled" ? `从专家市场或我的专家中安装，最多自行安装 ${SCHEDULED_EXPERT_LIMIT} 位。` : "试试调整筛选条件，或稍后再来查看。"}</p>
+                  {item.id === "scheduled" && <button type="button" className="h-10 rounded-full border px-4 text-sm font-medium" onClick={() => setTab("market")}>去专家市场</button>}
                 </div>
               )}
               </div>
@@ -260,7 +271,7 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
                 </div>
                 <div className="grid gap-2">
                   <dt className="text-base leading-6 font-medium">专家介绍</dt>
-                  <dd className="text-base leading-6 text-muted-foreground">{detail.description}</dd>
+                  <dd className="text-base leading-6 whitespace-pre-line text-muted-foreground">{detail.description}</dd>
                 </div>
               </dl>
               </div>

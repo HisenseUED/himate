@@ -9,11 +9,10 @@ import { IconButton } from "./icon-button"
 
 export const viewerButtonClass = "grid h-14 min-w-14 touch-manipulation select-none place-items-center rounded-full text-white active:bg-white/15 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40"
 
-export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDown, downloadUrl }: {
+export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDown }: {
   title: string
   fileName: string
   onClose: () => void
-  downloadUrl?: string
   tools?: ReactNode
   children: ReactNode
   onKeyDown?: ComponentProps<"div">["onKeyDown"]
@@ -33,9 +32,8 @@ export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDo
           </div>
           <footer className="flex shrink-0 flex-wrap items-center justify-center px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom),var(--host-bottom-inset,0px))]">
             {tools}
-            {downloadUrl
-              ? <a href={downloadUrl} download={fileName} aria-label="下载" className={viewerButtonClass}>{downloadIcon}</a>
-              : <ViewerAction label="下载" onClick={() => toast.info("媒体下载为演示操作")}>{downloadIcon}</ViewerAction>}
+            {/* 媒体下载只作交互示意，与桌面一致 */}
+            <ViewerAction label="下载" onClick={() => toast.info("媒体下载为演示操作")}>{downloadIcon}</ViewerAction>
             <DialogClose render={<IconButton className={viewerButtonClass} aria-label="关闭"><X className="size-5" /></IconButton>} />
           </footer>
         </DialogPrimitive.Popup>

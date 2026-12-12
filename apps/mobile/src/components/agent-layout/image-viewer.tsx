@@ -19,7 +19,6 @@ export function ImageViewer({ onClose, view }: { onClose: () => void; view: Imag
   return <MediaViewer
     {...view}
     onClose={onClose}
-    downloadUrl={view.demoDownload ? undefined : view.src}
     onKeyDown={(event) => {
       if (event.key === "+" || event.key === "=") zoomIn()
       if (event.key === "-") zoomOut()
