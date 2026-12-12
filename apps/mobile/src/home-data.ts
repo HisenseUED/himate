@@ -126,12 +126,12 @@ export const banners: Entry[] = [
     id: "banner-1",
     title: "AI 走进生产一线，让智能制造更高效",
     description: "虚构新闻示例，配图由 AI 生成，仅用于演示轮播效果。",
-    image: "/generated-banners/smart-manufacturing.png",
+    image: "/generated-banners/smart-manufacturing.webp",
   },
   {
     id: "banner-2",
     title: "从智能设备到生活伙伴，探索全屋协同新体验",
     description: "虚构新闻示例，配图由 AI 生成，仅用于演示轮播效果。",
-    image: "/generated-banners/smart-living.png",
+    image: "/generated-banners/smart-living.webp",
   },
 ];

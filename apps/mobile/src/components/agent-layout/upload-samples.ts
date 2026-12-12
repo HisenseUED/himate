@@ -6,12 +6,12 @@
 export type UploadSample = { name: string; src: string; size: number }
 
 export const cameraSamples: readonly UploadSample[] = [
-  { name: "拍照.jpg", src: "/generated-banners/smart-manufacturing.png", size: 2025744 },
+  { name: "拍照.jpg", src: "/generated-banners/smart-manufacturing.webp", size: 2025744 },
 ]
 
 export const albumSamples: readonly UploadSample[] = [
   { name: "相册图片-1.jpg", src: "/figma-home/2e34c.png", size: 186_000 },
-  { name: "相册图片-2.jpg", src: "/generated-banners/smart-living.png", size: 2287724 },
+  { name: "相册图片-2.jpg", src: "/generated-banners/smart-living.webp", size: 2287724 },
   { name: "相册图片-3.jpg", src: "/figma-home/8c4dc.png", size: 172_000 },
 ]
 

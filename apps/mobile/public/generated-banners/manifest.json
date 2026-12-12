@@ -2,12 +2,12 @@
   "source": "imagegen; AI-generated fictional demo news imagery；expert-*.webp 复制自 desktop-web（生成说明见 docs/reference/expert-banner-generation.md）",
   "assets": [
     {
-      "file": "smart-living.png",
-      "bytes": 2287724
+      "file": "smart-living.webp",
+      "bytes": 165542
     },
     {
-      "file": "smart-manufacturing.png",
-      "bytes": 2025744
+      "file": "smart-manufacturing.webp",
+      "bytes": 164848
     },
     {
       "file": "expert-business.webp",
