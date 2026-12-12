@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +27,7 @@ const required = [
   'apps/desktop-web/package.json', 'apps/desktop-web/index.html', 'apps/desktop-web/vite.config.ts',
   'apps/desktop-web/tsconfig.json', 'apps/desktop-web/components.json', 'apps/desktop-web/src/App.tsx',
   'apps/desktop-web/scripts/agent-ux/check-scripts.mjs', 'apps/desktop-web/scripts/agent-ux/check-tokens.mjs',
+  'skills/himate-prototype/SKILL.md', 'skills/himate-prototype/scripts/check-context.mjs',
 ]
 const fail = (message) => issues.push(message)
 for (const path of required) {
@@ -98,6 +100,13 @@ for (const path of ['CLAUDE.md', 'GEMINI.md', '.github/copilot-instructions.md']
 }
 if (existsSync(resolve(root, 'CHANGELOG.md')) && !readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8').includes('## [Unreleased]')) fail('CHANGELOG.md 缺少 [Unreleased] 节点。')
 
+// 上下文体积、handoff 单轮、规则无修订史、引用有效与公开前敏感内容，见 skills/himate-prototype/scripts/check-context.mjs
+const contextScript = resolve(root, 'skills/himate-prototype/scripts/check-context.mjs')
+if (existsSync(contextScript)) {
+  const result = spawnSync(process.execPath, [contextScript, '--root', root], { encoding: 'utf8' })
+  process.stdout.write(result.stdout)
+  if (result.status !== 0) fail(`上下文检查未通过：\n${result.stderr.trim()}`)
+}
 if (issues.length) {
   console.error(`[governance] 发现 ${issues.length} 处问题：\n${issues.map((issue) => `  - ${issue}`).join('\n')}`)
   process.exit(1)

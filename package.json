@@ -21,6 +21,8 @@
     "dev:mobile": "npm run dev --workspace @himate/mobile --",
     "build:mobile": "npm run build --workspace @himate/mobile",
     "gate:mobile": "npm run gate --workspace @himate/mobile",
-    "preview:mobile": "npm run preview --workspace @himate/mobile --"
+    "preview:mobile": "npm run preview --workspace @himate/mobile --",
+    "check:context": "node skills/himate-prototype/scripts/check-context.mjs",
+    "shoot": "node skills/himate-prototype/scripts/shoot.mjs"
   }
 }

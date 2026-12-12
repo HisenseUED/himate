@@ -2,7 +2,7 @@
 
 ## 1. 接手
 
-读取 [统一契约](../../AGENTS.md)、[当前状态](../context/current.md)、[最近交接](../context/handoff.md)。根据任务查阅 [架构](../ARCHITECTURE.md)或 [设计契约](../DESIGN.md)，确认实际目录、依赖和正在运行的服务。
+读取 [统一契约](../../AGENTS.md)、[当前状态](../context/current.md)、[最近交接](../context/handoff.md)。按 [himate-prototype skill](../../skills/himate-prototype/SKILL.md) 的每轮流程执行，根据任务查阅 [架构](../ARCHITECTURE.md)或 skill 的对应规则，确认实际目录、依赖和正在运行的服务。
 
 不要将其他 Agent 的聊天摘要直接当作已验证事实。系统 / 开发者约束和用户最新授权优先；仓库文档用于承载项目约定。存在冲突时先检查证据，保留无法确认的差异，不能编造“已经确认”。
 
@@ -18,8 +18,8 @@
 
 | 变更类型 | 必须更新 |
 | --- | --- |
-| 任意有意义的交付 | CHANGELOG `[Unreleased]`、current、handoff |
-| 视觉、断点、交互、动效 | 设计契约；有帮助时附验证截图 |
+| 任意有意义的交付 | CHANGELOG `[Unreleased]`；维护者更新 current 并覆盖 handoff，贡献者写在 PR 说明 |
+| 视觉、断点、交互、动效 | skill 对应 rules；跨端状态变化更新同步台账；有帮助时附验证截图 |
 | 工程结构、依赖边界、接口职责 | 架构文档、ADR；必要时 README 命令 |
 | 运行 / 安装 / 构建流程 | README、架构文档、相关检查脚本 |
 | 纯文案修正或小维护 | changelog 可合并为一条；current / handoff 保持简短，不重复整份规则 |

@@ -112,7 +112,8 @@ App.tsx → AgentShell（会话列表、共用抽屉、深浅色、产物生命�
 | 任务 | 入口（`components/agent-layout/`） |
 | --- | --- |
 | 身份、抽屉导航、欢迎语与推荐 | `app-config.ts` |
-| 剧本与触发词 | `conversation-data.ts`、`scenes.ts`；初始会话列表在 `App.tsx` |
+| 剧本与触发词 | `conversation-data.ts`、`scenes.ts`；初始会话列表在 `App.tsx`；未命中时 `createDraftScene` 生成任务需求记录 |
+| 追问、分阶段播放与重新生成 | `conversation-section.tsx`、`use-demo-playback.ts`；场景回写与删除对话在 `agent-shell.tsx`（与桌面同构） |
 | 制品内容与资源 | `panel-data.ts`；媒体在 `public/samples/`，Office 原件及预览在 `public/artifacts/` |
 | 制品卡片、面板与下载 | `conversation-flow.tsx`、`artifact-panel.tsx`、`panel-registry.ts`、`panel-containers.tsx`、`artifact-download.ts` |
 | 头像与图标映射 | `resource-visuals.tsx`、`icon-registry.ts` |

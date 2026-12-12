@@ -11,7 +11,7 @@
 | [当前上下文](context/current.md) | 当前产品状态、边界、最新验证和下一步 | 每次交付或中断 |
 | [最近交接](context/handoff.md) | 刚完成的任务、改动入口、可继续操作的信息 | 每次交付或中断，覆盖旧内容 |
 | [架构](ARCHITECTURE.md) | 工程边界、数据流、代码入口、命令 | 架构或目录变化 |
-| [设计契约](DESIGN.md) | 当前认可的布局、响应式、状态与交互数值 | UI 行为或视觉规则变化 |
+| [设计契约索引](DESIGN.md) | 指向 skill 中按模块拆分的当前规则 | 规则文件增删 |
 | [协作流程](governance/WORKFLOW.md) | 开始、实施、验证、文档更新与交付 | 协作规则变化 |
 | [上下文管理](governance/CONTEXT.md) | 事实源、压缩、交接、过期内容处理 | 上下文机制变化 |
 | [决策索引](decisions/README.md) | 长期架构决策及原因 | 作出新的持久决策 |
@@ -28,6 +28,9 @@
 - [专家目录实施计划](plans/2026-11-07-expert-directory.md)：已确认的三Tab、跨页召唤与可调度名单实施步骤。
 
 - [移动端制品同步计划](plans/2026-12-10-mobile-artifact-parity.md)：卡片、面板、示例资源与验证范围。
+- [himate-prototype skill 方案](plans/2026-12-12-himate-prototype-skill.md)：持续迭代 skill 的结构、流程、检查脚本与一次性文档重整步骤。
+- [文档重整核对](plans/2026-12-12-restructure-review.md)：冲突裁决、候选与旧设计契约去向。
+- [公开前检查](plans/2026-12-12-public-release-check.md)：改为公开仓库前需维护者决定的事项。
 
 ## 参考与证据
 
