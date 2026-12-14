@@ -37,7 +37,7 @@
 | 专家安装、卸载、额度、企业默认 | `expert-rules.ts` | `expert-rules.ts` | 已对齐 | 规则文件除首行注释外相同 | 21908e9 / 21908e9 |
 | 使用权限申请 | `expert-page.tsx`、`agent-shell.tsx` | `expert-page.tsx`、`agent-shell.tsx` | 已对齐 | 移动用底部抽屉 | 21908e9 / 21908e9 |
 | 专家示例数据（长介绍） | `expert-data.ts` | `expert-data.ts` | 已对齐 | 两端数据一致（移动仅多头注释） | 未提交 / 未提交 |
-| 专家推荐 Banner | `expert-recommendation-banner.tsx` | `expert-recommendation-banner.tsx` | 有意不同 | 移动无翻页按钮，高 160px（ADR 0011） | 8fa09bd / 8fa09bd |
+| 专家推荐 Banner | `expert-recommendation-banner.tsx` | `expert-recommendation-banner.tsx` | 有意不同 | 移动无翻页按钮，高 160px（ADR 0011）；桌面人事推荐为深色，移动保留浅色（本轮批注针对桌面） | 8fa09bd / 8fa09bd |
 | 专家召唤与首轮调度 | `agent-shell.tsx`、`new-conversation-page.tsx` | `agent-shell.tsx`、`expert-context.ts` | 已对齐 | 追问轮次见上「追问回复」 | 21908e9 / 21908e9 |
 | 剧本：模板 6 个场景 | 无 | `conversation-data.ts` | 有意不同 | 移动沿用模板原文（ADR 0008） | — / 5b23d74 |
 | 剧本：HiMate 业务场景 | `conversation-data.ts`（制度、会议、周报、经营、宣传素材） | `conversation-data.ts`（同上） | 已对齐 | 两端五个业务场景；周报触发词不同属有意不同（移动避开模板「生成周报」） | 未提交 / 未提交 |

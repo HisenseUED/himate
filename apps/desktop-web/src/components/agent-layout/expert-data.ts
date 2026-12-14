@@ -44,7 +44,7 @@ export const initialScheduledExpertIds = [...expertCatalog.filter((expert) => ex
 export const summonableExperts = expertCatalog.filter((expert) => expert.canSummon)
 
 export const expertRecommendations = [
-  { id: "hr", background: "/generated-banners/expert-hr.webp", title: "让人事办理，更轻松一点", description: "请假、考勤、薪酬与入职事项，让人事专家帮你理清。" },
+  { id: "hr", background: "/generated-banners/expert-hr-dark.webp", tone: "dark", title: "让人事办理，更轻松一点", description: "请假、考勤、薪酬与入职事项，让人事专家帮你理清。" },
   { id: "travel", background: "/generated-banners/expert-travel.webp", title: "把出差安排，交给差旅专家", description: "从行程规划到申请报销，出发前后的准备都有章可循。" },
   { id: "business", background: "/generated-banners/expert-business.webp", title: "从业务数据，找到下一步方向", description: "梳理经营指标与变化趋势，让分析成为行动的起点。" },
 ]
