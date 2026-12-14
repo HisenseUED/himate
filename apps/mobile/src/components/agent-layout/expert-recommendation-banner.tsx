@@ -56,18 +56,20 @@ export function ExpertRecommendationBanner({ onSelect }: { onSelect: (expert: Ex
       <div className="flex transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${index * 100}%)` }}>
         {expertRecommendations.map((item, slideIndex) => {
           const expert = expertCatalog.find((candidate) => candidate.id === item.id)!
+          const dark = item.tone === "dark"
           return (
-            <div key={item.id} role="group" aria-roledescription="幻灯片" aria-label={`${slideIndex + 1} / ${count}：${expert.name}`} aria-hidden={slideIndex !== index} inert={slideIndex !== index || undefined} className="relative flex h-[160px] w-full shrink-0 items-end overflow-hidden bg-cover bg-right bg-no-repeat px-5 pt-5 pb-10" style={{ backgroundImage: `url(${item.background})` }}>
+            <div key={item.id} role="group" aria-roledescription="幻灯片" aria-label={`${slideIndex + 1} / ${count}：${expert.name}`} aria-hidden={slideIndex !== index} inert={slideIndex !== index || undefined} className={cn("relative flex h-[160px] w-full shrink-0 items-end overflow-hidden bg-cover bg-right bg-no-repeat px-5 pt-5 pb-10 text-foreground", dark && "dark bg-background")} style={{ backgroundImage: `url(${item.background})` }}>
+              {dark && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-background/90 via-background/65 to-transparent" />}
               <button type="button" aria-label={`查看${expert.name}详情`} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" onClick={() => { if (!swiped.current) onSelect(expert) }} />
               <div className="pointer-events-none relative z-10 max-w-[78%]">
                 <h2 className="text-lg leading-7 font-semibold tracking-tight">{item.title}</h2>
-                <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted-foreground">{item.description}</p>
+                <p className={cn("mt-1 line-clamp-2 text-sm leading-5", dark ? "text-foreground/80" : "text-muted-foreground")}>{item.description}</p>
               </div>
             </div>
           )
         })}
       </div>
-      <div role="group" aria-label="推荐分页" className="absolute bottom-1 left-5 z-20 flex items-center">
+      <div role="group" aria-label="推荐分页" className={cn("absolute bottom-1 left-5 z-20 flex items-center", expertRecommendations[index].tone === "dark" && "dark")}>
         {expertRecommendations.map((item, page) => (
           <button key={item.id} type="button" aria-label={`查看第${page + 1}条推荐`} aria-pressed={page === index} className={cn("grid h-8 w-3 place-items-center transition-[width] motion-reduce:transition-none", page === index && "w-5")} onClick={() => go(page)}>
             <span className={cn("h-1.5 w-1.5 rounded-full bg-foreground/20 transition-[width,background-color] motion-reduce:transition-none", page === index && "w-3.5 bg-foreground")} />
