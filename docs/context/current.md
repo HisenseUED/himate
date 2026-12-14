@@ -1,6 +1,6 @@
 # 当前项目上下文
 
-更新时间：2026-12-12（Asia/Shanghai）
+更新时间：2026-12-14（Asia/Shanghai）
 
 ## 产品
 
@@ -18,7 +18,9 @@
 
 ## 当前任务
 
-himate-prototype skill、文档重整与移动端同步均已完成（[方案](../plans/2026-12-12-himate-prototype-skill.md)、[核对](../plans/2026-12-12-restructure-review.md)）。待维护者决定：[公开前检查](../plans/2026-12-12-public-release-check.md) P1–P5；工作区尚未提交。
+移动专家市场人事推荐已同步桌面深色配色，差旅与经营分析保留浅色配色。配色与验收规则见 [himate-prototype skill](../../skills/himate-prototype/SKILL.md)。
+
+himate-prototype skill、文档重整与移动端同步均已完成（[方案](../plans/2026-12-12-himate-prototype-skill.md)、[核对](../plans/2026-12-12-restructure-review.md)）。待维护者决定：[公开前检查](../plans/2026-12-12-public-release-check.md) P1–P5。
 
 ## 最近验证（2026-12-12）
 
@@ -32,7 +34,7 @@ himate-prototype skill、文档重整与移动端同步均已完成（[方案](.
 
 ## 桌面专家推荐背景（2026-12-14）
 
-- 人事推荐新增本地深青 WebP 配图与浅色文字和分页，桌面窄工作区保留渐变保护。移动端保留原配图。
+- 人事推荐新增本地深青 WebP 配图与浅色文字和分页，桌面窄工作区保留渐变保护。移动端在提交 `6f7aa0a` 同步了该配图与配色。
 
 ## Git 同步（2026-12-14）
 

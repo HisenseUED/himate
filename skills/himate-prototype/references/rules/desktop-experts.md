@@ -37,6 +37,6 @@
 实现在 `apps/desktop-web/src/components/agent-layout/expert-recommendation-banner.tsx`，数据为 `expert-data.ts` 的 `expertRecommendations`（人事 / 差旅 / 经营分析）。
 
 - 只在市场 Tab、筛选上方显示，距筛选 24px，圆角 16px，所有宽度固定高 180px，左右内边距 32 / 24px，标题与描述间距 4px。
-- 只有背景图、标题和描述；背景为本地 `generated-banners/expert-{hr-dark,travel,business}.webp`，cover、right center，宽度收窄时裁剪左侧。背景明暗按推荐条目配置。人事页使用深青背景以及浅色标题、说明和分页点，差旅及经营分析沿用浅色背景和深色文字。配色跟随当前轮播页，与系统主题独立。深色页正文左右留 44px，避开翻页按钮；窄工作区加暗色渐变保护文字对比度。
+- 只有本地背景图、标题和描述。背景用 cover、right center，宽度收窄时裁剪左侧。配色遵循[双端规则](shared.md#专家推荐-banner)。深色页正文左右留 44px，避开翻页按钮；专家工作区窄于 660px 时加暗色渐变保护文字对比度。
 - 每 5 秒自动切换，300ms 水平过渡；不提供播放 / 暂停按钮。悬停或 `:focus-visible` 进入时，左右内侧 8px、垂直居中显示 32px 圆形翻页按钮（不透明 popover 底，悬停叠加 muted；居中由外层容器负责），触屏常显，循环切换并停止自动轮播。
 - 分页点 6px，激活为 14×6px 长条（普通 12px / 激活 20px 按钮宽、零间距）；点击选页并停止自动轮播。悬停、焦点进入、页面隐藏时暂停；减弱动效时禁用自动播放与过渡。非当前页 inert / aria-hidden。点击 Banner 打开对应专家详情。

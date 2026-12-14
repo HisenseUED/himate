@@ -53,7 +53,7 @@ apps/desktop-web/src/App.tsx
 | 新增 / 修改 Mock 剧本与自然语言触发 | `conversation-data.ts`、`scenes.ts` |
 | 修改产物内容 | `panel-data.ts` |
 | 对话追加与页面内存回写 | `conversation-section.tsx`、`agent-shell.tsx` |
-| 输入、附件、内联上下文、上传 Tooltip | `composer.tsx` |
+| 输入、附件、上传 Tooltip | `composer.tsx` |
 | 分阶段演示执行 | `use-demo-playback.ts` |
 | 产物 Tab / 容器 / 类型 | `artifact-panel.tsx`、`panel-types.ts`、`panel-registry.ts`、`panel-containers.tsx` |
 | 注册图标与资源映射 | `icon-registry.ts`、`resource-visuals.tsx` |
