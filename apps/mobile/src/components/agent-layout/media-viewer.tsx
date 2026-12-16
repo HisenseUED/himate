@@ -17,7 +17,7 @@ export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDo
   children: ReactNode
   onKeyDown?: ComponentProps<"div">["onKeyDown"]
 }) {
-  const downloadIcon = <Download className="size-5" />
+  const downloadIcon = <Download className="size-6" />
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
@@ -34,7 +34,7 @@ export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDo
             {tools}
             {/* 媒体下载只作交互示意，与桌面一致 */}
             <ViewerAction label="下载" onClick={() => toast.info("媒体下载为演示操作")}>{downloadIcon}</ViewerAction>
-            <DialogClose render={<IconButton className={viewerButtonClass} aria-label="关闭"><X className="size-5" /></IconButton>} />
+            <DialogClose render={<IconButton className={viewerButtonClass} aria-label="关闭"><X className="size-6" /></IconButton>} />
           </footer>
         </DialogPrimitive.Popup>
       </DialogPortal>

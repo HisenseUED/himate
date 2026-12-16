@@ -8,7 +8,7 @@ import { toast } from "sonner"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import { fileTypeLabel, formatFileSize } from "./file-meta"
-import { artifactIcons, fileArtifactIcon, contextIcons, type ContextType } from "./icon-registry"
+import { onlineArtifactIcon, fileArtifactIcon, contextIcons, type ContextType } from "./icon-registry"
 import { hasInlineTags, INLINE_TAG_CLASS, parseInlineTags } from "./inline-tag"
 import { CopyAction, FeedbackActions, RegenerateAction } from "./message-actions"
 import { MarkdownContent } from "./markdown-content"
@@ -379,7 +379,7 @@ function MessageAttachmentList({
       }
       const online = target?.type === "browser"
       const ArtifactIcon = online
-        ? target.provider === "feishu" ? artifactIcons.feishu : artifactIcons.online
+        ? onlineArtifactIcon(target)
         : fileArtifactIcon(target?.type === "file-preview" ? target.fileName : file.name)
       const description = online
         ? target.provider === "feishu" ? "飞书文档" : "链接"

@@ -2,9 +2,15 @@
 import type { ProductBlockAction } from '../conversation'
 
 export type SearchResult = { id: string; title: string; description: string; url: string; source: string }
+export type FeishuFormat = "document" | "spreadsheet" | "bitable" | "presentation" | "other"
+
+export type FeishuOfficePreview =
+  | { type: "grid"; sheetName: string; columns: string[]; rows: string[][] }
+  | { type: "slides"; slides: { title: string; points: string[] }[] }
+
 export type PanelView =
   | { type: 'search-results'; title: string; query: string; results: SearchResult[] }
-  | { type: 'browser'; title: string; url: string; provider?: 'feishu'; description?: string; source?: string }
+  | { type: 'browser'; title: string; url: string; provider?: 'feishu'; feishuFormat?: FeishuFormat; officePreview?: FeishuOfficePreview; description?: string; source?: string }
   | { type: 'file-preview'; title: string; fileName: string; content: string; asset?: { download: string; preview: string; pages?: readonly string[] }; fileType?: string }
 export type ImageView = { type: 'image'; title: string; fileName: string; src: string; alt?: string; fileType?: string; demoDownload?: boolean }
 export type VideoView = { type: 'video'; title: string; fileName: string; src: string; poster: string }

@@ -3,10 +3,12 @@
  * 注册表在 `panel-registry.ts`，示例数据在 `panel-data.ts`，框架壳层在 `artifact-panel.tsx`。
  */
 import { useState, type ReactNode } from "react"
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronRight, Download, Ellipsis, ExternalLink, Globe2, House, Menu, Pencil, Pin, Plus, RotateCw, Search, ShieldCheck, SquareArrowOutUpRight, UsersRound, ZoomIn, ZoomOut } from "lucide-react"
+import { Bell, ChevronDown, ChevronRight, Download, Ellipsis, ExternalLink, Globe2, House, Menu, Pencil, Pin, Plus, RotateCw, Search, ShieldCheck, SquareArrowOutUpRight, UsersRound, ZoomIn, ZoomOut } from "lucide-react"
 
+import { FeishuSheetPreview, FeishuSlidesPreview } from "./feishu-office-preview"
 import { onlineArtifacts } from "./panel-data"
 import { downloadDocument } from "./artifact-download"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { IconButton } from "./icon-button"
@@ -14,8 +16,8 @@ import { MarkdownContent } from "./markdown-content"
 import type { PanelView, SearchResult } from "./panel-types"
 
 /** 容器操作栏的一行外壳，统一高度与分割线 */
-function ToolbarRow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex h-12 shrink-0 items-center gap-2 border-b px-3", className)}>{children}</div>
+function ToolbarRow({ children, className, label }: { children: ReactNode; className?: string; label?: string }) {
+  return <header aria-label={label} className={cn("flex h-12 shrink-0 items-center gap-2 border-b px-3", className)}>{children}</header>
 }
 
 /** 容器操作栏右侧的操作组，末尾统一带「更多操作」 */
@@ -41,9 +43,9 @@ function SearchResultItem({ onClick, result }: { onClick: () => void; result: Se
   </button>
 }
 
-function ContainerAction({ label, children, disabled, onClick }: { label: string; children: ReactNode; disabled?: boolean; onClick: () => void }) {
+function ContainerAction({ label, children, onClick }: { label: string; children: ReactNode; onClick: () => void }) {
   return <Tooltip>
-    <TooltipTrigger render={<IconButton aria-label={label} disabled={disabled} focusableWhenDisabled onClick={onClick}>{children}</IconButton>} />
+    <TooltipTrigger render={<IconButton className="size-11 shrink-0" aria-label={label} onClick={onClick}>{children}</IconButton>} />
     <TooltipContent side="bottom">{label}</TooltipContent>
   </Tooltip>
 }
@@ -60,43 +62,44 @@ function getWebUrl(value: string): URL | undefined {
 type BrowserView = Extract<PanelView, { type: "browser" }>
 
 export function BrowserContainer({ view, actions }: { view: BrowserView; actions?: ReactNode }) {
-  const [history, setHistory] = useState<BrowserView[]>([view])
-  const [position, setPosition] = useState(0)
+  const [page, setPage] = useState(view)
   const [revision, setRevision] = useState(0)
-  const page = history[position]
   const url = getWebUrl(page.url)
-  function navigate(next: BrowserView) {
-    setHistory([...history.slice(0, position + 1), next])
-    setPosition(position + 1)
-  }
-  const back = <ContainerAction label="后退" disabled={position === 0} onClick={() => setPosition(position - 1)}><ArrowLeft /></ContainerAction>
+  const feishu = page.provider === "feishu"
+  const preview = feishu ? page.officePreview : undefined
+  const previewKey = `${page.url}:${revision}`
   return <>
-    {page.provider === "feishu" ? <FeishuDocumentHeader title={page.title} actions={actions} back={position > 0 ? back : undefined} /> : <ToolbarRow>
-      {back}
-      <ContainerAction label="前进" disabled={position === history.length - 1} onClick={() => setPosition(position + 1)}><ArrowRight /></ContainerAction>
-      <span className="min-w-0 flex-1 truncate rounded-lg bg-secondary px-3 py-1.5 text-sm">{url?.hostname ?? page.url}</span>
+    <ToolbarRow label="浏览器导航" className="min-h-[max(48px,3rem)] gap-1 pr-3 pl-4">
+      <h2 className="artifact-panel-title min-w-0 flex-1" title={page.title}>{page.title}</h2>
       <ToolbarActions actions={actions}>
-        <ContainerAction label="刷新" onClick={() => setRevision(revision + 1)}><RotateCw /></ContainerAction>
-        <ContainerAction label="在浏览器打开" disabled={!url} onClick={() => { if (url) window.open(url.href, "_blank", "noopener,noreferrer") }}><SquareArrowOutUpRight /></ContainerAction>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<IconButton aria-label="更多操作" className="size-[max(44px,2.75rem)] shrink-0"><Ellipsis className="size-6" /></IconButton>} />
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem className="min-h-[44px]" onClick={() => setRevision((value) => value + 1)}><RotateCw className="size-5" />刷新</DropdownMenuItem>
+            <DropdownMenuItem className="min-h-[44px]" disabled={!url} onClick={() => { if (url) window.open(url.href, "_blank", "noopener,noreferrer") }}><SquareArrowOutUpRight className="size-5" />在浏览器打开</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </ToolbarActions>
-    </ToolbarRow>}
-    <div key={page.url + revision} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
+    </ToolbarRow>
+    {feishu && <FeishuDocumentHeader title={page.title} />}
+    {preview?.type === "grid" ? <FeishuSheetPreview key={previewKey} sheet={preview} />
+      : preview?.type === "slides" ? <FeishuSlidesPreview key={previewKey} deck={preview} />
+      : <div key={previewKey} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
       <h2 className="mb-4 text-xl font-semibold">{page.title}</h2>
       <p className="mb-4 text-xs text-muted-foreground">本地演示页面</p>
       {page.description && <MarkdownContent>{page.description}</MarkdownContent>}
       {page.provider !== "feishu" && <nav aria-label="相关页面" className="mt-6 flex flex-wrap gap-3 border-t pt-4">
         {onlineArtifacts.filter(item => item.url !== page.url).map(item =>
-          <button key={item.url} className="text-sm text-info-foreground underline" onClick={() => navigate(item)}>{item.title}</button>
+          <button key={item.url} className="text-sm text-info-foreground underline" onClick={() => setPage(item)}>{item.title}</button>
         )}
       </nav>}
-    </div>
+    </div>}
   </>
 }
 
-function FeishuDocumentHeader({ title, actions, back }: { title: string; actions?: ReactNode; back?: ReactNode }) {
+function FeishuDocumentHeader({ title }: { title: string }) {
   return <header className="@container shrink-0 border-b">
     <div className="flex min-h-14 items-center gap-2 px-3">
-      {back}
       <div aria-hidden="true" className="hidden shrink-0 items-center gap-3 border-r pr-3 text-muted-foreground @min-[500px]:flex">
         <Menu className="size-4" />
         <House className="size-4" />
@@ -106,7 +109,7 @@ function FeishuDocumentHeader({ title, actions, back }: { title: string; actions
           <span className="hidden shrink-0 items-center gap-1.5 text-muted-foreground @min-[420px]:flex">
             项目协作 <ChevronRight className="size-3" />
           </span>
-          <span title={title} className="truncate font-medium">{title}</span>
+          <span title={title} className="artifact-panel-title">{title}</span>
           <Pin aria-hidden="true" className="hidden size-3.5 shrink-0 text-muted-foreground @min-[600px]:block" />
         </div>
         <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
@@ -115,7 +118,7 @@ function FeishuDocumentHeader({ title, actions, back }: { title: string; actions
           <span className="hidden truncate border-l pl-2 @min-[500px]:inline">最近修改 10月21日</span>
         </div>
       </div>
-      <div aria-hidden="true" className="flex shrink-0 items-center gap-2 text-sm">
+      <div aria-hidden="true" className="hidden shrink-0 items-center gap-2 text-sm @min-[420px]:flex">
         <span className="inline-flex h-8 items-center gap-1.5 rounded-md bg-info-foreground px-2.5 text-background">
           <UsersRound className="size-4" />分享
         </span>
@@ -129,15 +132,14 @@ function FeishuDocumentHeader({ title, actions, back }: { title: string; actions
           <Plus className="size-4" />
         </div>
       </div>
-      {actions && <ToolbarActions actions={actions} />}
     </div>
   </header>
 }
 
 export function FilePreviewToolbar({ view, actions }: { view: Extract<PanelView, { type: "file-preview" }>; actions?: ReactNode }) {
   return <ToolbarRow className="bg-background px-4">
-    <span className="min-w-0 flex-1 truncate text-base font-medium">{view.fileName}</span>
-    <ToolbarActions actions={actions}><ContainerAction label="下载文档" onClick={() => downloadDocument(view)}><Download /></ContainerAction></ToolbarActions>
+    <span className="artifact-panel-title min-w-0 flex-1">{view.fileName}</span>
+    <ToolbarActions actions={actions}><ContainerAction label="下载文档" onClick={() => downloadDocument(view)}><Download className="size-6" /></ContainerAction></ToolbarActions>
   </ToolbarRow>
 }
 
@@ -155,7 +157,7 @@ function OfficePreview({ fileName, pages }: { fileName: string; pages: readonly 
       className="absolute right-4 bottom-[calc(var(--host-bottom-inset,0px)+1rem)] size-11 border bg-card shadow-sm"
       onClick={() => setZoomed(!zoomed)}
     >
-      {zoomed ? <ZoomOut /> : <ZoomIn />}
+      {zoomed ? <ZoomOut className="size-6" /> : <ZoomIn className="size-6" />}
     </IconButton>
   </div>
 }

@@ -1,4 +1,5 @@
 import { Bot, CalendarClock, File, FileText, Globe, Presentation, TableProperties, FolderOpen, MessageSquarePlus, MessageSquareText, Plug, Puzzle, type LucideIcon, GraduationCap } from "lucide-react"
+import type { FeishuFormat, PanelView } from "./panel-types"
 
 export type ContextType =
   | "upload"
@@ -25,7 +26,19 @@ export const contextIcons: Record<ContextType, LucideIcon> = {
   连接器: Plug,
 }
 
-export const artifactIcons = { online: Globe, feishu: FileText, file: File }
+export const artifactIcons = { online: Globe, file: File }
+
+const feishuArtifactIcons = {
+  document: FileText,
+  spreadsheet: TableProperties,
+  bitable: TableProperties,
+  presentation: Presentation,
+  other: File,
+} satisfies Record<FeishuFormat, LucideIcon>
+
+export function onlineArtifactIcon(view: Extract<PanelView, { type: "browser" }>): LucideIcon {
+  return view.provider === "feishu" ? feishuArtifactIcons[view.feishuFormat ?? "other"] : artifactIcons.online
+}
 
 export function fileArtifactIcon(fileName: string): LucideIcon {
   if (/\.(doc|docx|docm|dot|dotx|dotm)$/i.test(fileName)) return FileText

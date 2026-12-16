@@ -24,10 +24,10 @@ export function ImageViewer({ onClose, view }: { onClose: () => void; view: Imag
       if (event.key === "-") zoomOut()
     }}
     tools={<>
-      <ViewerAction label="缩小" disabled={zoomIndex === 0} onClick={zoomOut}><Minus className="size-5" /></ViewerAction>
+      <ViewerAction label="缩小" disabled={zoomIndex === 0} onClick={zoomOut}><Minus className="size-6" /></ViewerAction>
       <ViewerAction label="重置缩放" onClick={() => setZoomIndex(2)}>{Math.round(zoom * 100)}%</ViewerAction>
-      <ViewerAction label="放大" disabled={zoomIndex === ZOOM_STEPS.length - 1} onClick={zoomIn}><Plus className="size-5" /></ViewerAction>
-      <ViewerAction label="旋转" onClick={() => setRotation((angle) => (angle + 90) % 360)}><RotateCw className="size-5" /></ViewerAction>
+      <ViewerAction label="放大" disabled={zoomIndex === ZOOM_STEPS.length - 1} onClick={zoomIn}><Plus className="size-6" /></ViewerAction>
+      <ViewerAction label="旋转" onClick={() => setRotation((angle) => (angle + 90) % 360)}><RotateCw className="size-6" /></ViewerAction>
     </>}
   >
     <div className="absolute inset-0 flex overflow-auto overscroll-contain">

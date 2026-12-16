@@ -57,6 +57,9 @@
     display: none;
   }
 }
+@utility artifact-panel-title {
+  @apply truncate text-base font-medium;
+}
 :root {
   --mobile-design-width: 402px;
   --agent-tint: linear-gradient(

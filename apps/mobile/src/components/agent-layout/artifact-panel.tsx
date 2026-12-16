@@ -19,14 +19,14 @@ export function ArtifactPanel({ fullscreen, view, onClose, onNavigate, onToggleF
   const key = panelViewKey(view)
   const showToolbar = Toolbar && (view.type !== "file-preview" || /\.md$/i.test(view.fileName))
   const actions = <>
-    {onToggleFullscreen && <IconButton aria-label={fullscreen ? "退出全屏" : "全屏"} className="size-11" onClick={onToggleFullscreen}>{fullscreen ? <Minimize2 /> : <MoveDiagonal />}</IconButton>}
-    <IconButton aria-label="关闭" className="size-11" onClick={onClose}><X /></IconButton>
+    {onToggleFullscreen && <IconButton aria-label={fullscreen ? "退出全屏" : "全屏"} className="size-11 shrink-0" onClick={onToggleFullscreen}>{fullscreen ? <Minimize2 className="size-6" /> : <MoveDiagonal className="size-6" />}</IconButton>}
+    <IconButton aria-label="关闭" className="size-11 shrink-0" onClick={onClose}><X className="size-6" /></IconButton>
   </>
 
   return <aside aria-label="独立面板" className="flex h-full min-w-0 flex-1 flex-col bg-background">
     {view.type === "browser" ? <panelContainers.browser.Body key={key} view={view} actions={actions} onNavigate={onNavigate} /> : <>
       {showToolbar ? <Toolbar view={view} actions={actions} /> : <header className="flex min-h-12 shrink-0 items-center gap-2 border-b px-4">
-        <span className={`min-w-0 flex-1 truncate font-medium ${view.type === "file-preview" ? "text-base" : "text-sm"}`}>{view.type === "file-preview" ? view.fileName : view.title}</span>
+        <span className={`min-w-0 flex-1 ${view.type === "file-preview" ? "artifact-panel-title" : "truncate text-sm font-medium"}`}>{view.type === "file-preview" ? view.fileName : view.title}</span>
         {actions}
       </header>}
       <Body key={key} view={view} onNavigate={onNavigate} />

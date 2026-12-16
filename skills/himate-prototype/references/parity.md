@@ -20,8 +20,8 @@
 | 追问回复与分阶段执行 | `conversation-section.tsx`、`use-demo-playback.ts` | `conversation-section.tsx` | 已对齐 | 移动端已按桌面补齐（含每轮按名单调度专家） | 未提交 / 未提交 |
 | 未命中剧本的兜底回复 | `conversation-data.ts`（任务需求记录） | `conversation-data.ts`（任务需求记录） | 已对齐 | 两端均生成任务需求记录 | 未提交 / 未提交 |
 | 重新生成 | `message-actions.tsx` | `message-actions.tsx` | 已对齐 | 位于点踩按钮右侧，执行中或待批准时禁用 | da92115 / 423f4d7 |
-| 制品卡片 | `conversation-flow.tsx`、`icon-registry.ts` | `conversation-flow.tsx`、`icon-registry.ts` | 待同步 | 宽度不同：桌面 288px，移动撑满。桌面飞书卡片按格式显示图标，移动端待同步 | da92115 / 5b23d74 |
-| 制品面板 | `artifact-panel.tsx`、`panel-containers.tsx` | `artifact-panel.tsx`、`panel-containers.tsx` | 有意不同 | 桌面右侧多 Tab，链接和飞书文档共用二级浏览器导航；移动全屏单面板，Office 用页面图（ADR 0014）；桌面飞书 Tab 按格式显示图标，表格与演示文稿使用对应的在线预览布局 | 工作区待提交 / 5b23d74 |
+| 制品卡片 | `conversation-flow.tsx`、`icon-registry.ts` | `conversation-flow.tsx`、`icon-registry.ts` | 已对齐 | 两端按飞书格式显示图标。桌面默认宽 288px，移动撑满 | 1d94c94 / 工作区待提交 |
+| 制品面板 | `artifact-panel.tsx`、`panel-containers.tsx` | `artifact-panel.tsx`、`panel-containers.tsx` | 有意不同 | 两端支持只读工作表和幻灯片。桌面右侧多 Tab 与浏览器导航。移动全屏单面板，链接与飞书标题左对齐，刷新和外开在右侧更多菜单，幻灯片缩略图在底部，实体 Office 文件用页面图（ADR 0014） | 1d94c94 / 工作区待提交 |
 | 图片查看器 | `image-viewer.tsx`、`media-viewer.tsx` | `image-viewer.tsx`、`media-viewer.tsx` | 已对齐 | 移动工具栏在底部、可拖动、无 Tooltip | 6a3b514 / 5b23d74 |
 | 媒体下载 | `media-viewer.tsx`（示意） | `media-viewer.tsx`、`conversation-flow.tsx` | 已对齐 | 两端只作示意；移动端点击提示「媒体下载为演示操作」 | 未提交 / 未提交 |
 | 视频播放 | `video-player.tsx`（打开即播放） | `video-player.tsx`（手动播放） | 有意不同 | 移动浏览器限制自动播放 | da92115 / 5b23d74 |
