@@ -6,6 +6,12 @@ export type SearchResult = {
   source: string
 }
 
+export type FeishuFormat = "document" | "spreadsheet" | "bitable" | "presentation" | "other"
+
+export type FeishuOfficePreview =
+  | { type: "grid"; sheetName: string; columns: string[]; rows: string[][] }
+  | { type: "slides"; slides: { title: string; points: string[] }[] }
+
 /** 独立面板的一个容器视图 */
 export type PanelView =
   | {
@@ -19,6 +25,8 @@ export type PanelView =
       title: string
       url: string
       provider?: "feishu"
+      feishuFormat?: FeishuFormat
+      officePreview?: FeishuOfficePreview
       description?: string
       source?: string
     }

@@ -148,11 +148,63 @@ export const businessReport = document("第三季度区域业务分析.md", `# �
 ## 分析边界
 当前数据仅支持区域收入对比，无法据此推断增长原因、利润或未来业绩。`)
 
+type OnlineView = Extract<PanelView, { type: "browser" }>
+
+export const feishuExamples = {
+  meeting: { type: "browser", provider: "feishu", feishuFormat: "document", title: "项目推进会纪要", url: "https://himate.feishu.cn/wiki/workbench-meeting", description: meetingReport.content },
+  metrics: {
+    type: "browser", provider: "feishu", feishuFormat: "spreadsheet",
+    title: "第三季度区域指标表", url: "https://himate.feishu.cn/sheets/regional-metrics",
+    officePreview: {
+      type: "grid", sheetName: "区域收入（万元）",
+      columns: ["区域", "Q2 收入", "Q3 收入", "环比增长", "增量贡献"],
+      rows: [
+        ["华东", "1,200", "1,440", "20.0%", "60.0%"],
+        ["华南", "800", "880", "10.0%", "20.0%"],
+        ["华北", "1,000", "1,080", "8.0%", "20.0%"],
+        ["合计", "3,000", "3,400", "13.3%", "100.0%"],
+      ],
+    },
+  },
+  actionItems: {
+    type: "browser", provider: "feishu", feishuFormat: "bitable",
+    title: "项目行动项追踪表", url: "https://himate.feishu.cn/base/workbench-actions",
+    officePreview: {
+      type: "grid", sheetName: "行动项",
+      columns: ["行动项", "负责人", "截止时间", "状态"],
+      rows: [
+        ["完成四类场景验收", "王晨", "10 月 23 日", "进行中"],
+        ["补齐窄屏检查", "李宁", "10 月 22 日", "进行中"],
+        ["提供业务指标口径", "陈曦", "10 月 22 日", "待提交"],
+      ],
+    },
+  },
+  weeklySlides: {
+    type: "browser", provider: "feishu", feishuFormat: "presentation",
+    title: "企业工作台项目周报演示稿", url: "https://himate.feishu.cn/slides/workbench-weekly",
+    officePreview: {
+      type: "slides",
+      slides: [
+        { title: "企业工作台项目周报", points: ["2026 年 10 月 19–23 日"] },
+        { title: "本周进展", points: ["完成工作台布局和制品预览", "响应式检查与场景验收正在推进", "接口权限与业务指标口径待确认"] },
+        { title: "下周计划", points: ["启动内部试用，收集使用反馈", "修复试用中的高频交互问题", "明确系统授权及接口接入范围"] },
+      ],
+    },
+  },
+  handbook: { type: "browser", provider: "feishu", feishuFormat: "other", title: "企业工作台项目知识库", url: "https://himate.feishu.cn/wiki/workbench-handbook", description: "汇总项目范围、场景验收标准与内部试用安排。" },
+} satisfies Record<string, OnlineView>
+
+export const projectWorkspace = { type: "browser", title: "项目协作空间", url: "https://himate.example.com/projects/workbench", description: "企业工作台项目的协作文档与推进记录。" } satisfies OnlineView
+
 export const onlineArtifacts = [
-  { type: "browser", title: "项目协作空间", url: "https://himate.example.com/projects/workbench", description: "企业工作台项目的协作文档与推进记录。" },
-  { type: "browser", provider: "feishu", title: "项目推进会纪要", url: "https://himate.feishu.cn/wiki/workbench-meeting", description: meetingReport.content },
+  projectWorkspace,
+  ...Object.values(feishuExamples),
   { type: "browser", title: "项目进度看板", url: "https://himate.example.com/projects/workbench/status", description: "基础布局已完成，响应式检查和场景验收正在推进。" },
-] satisfies Extract<PanelView, { type: "browser" }>[]
+] satisfies OnlineView[]
+
+export function onlineAttachment(target: OnlineView) {
+  return { id: target.url, name: target.title, size: 0, target }
+}
 
 export function officeAttachment(title: string, asset: string, extension: string, size: number) {
   const fileName = `${title}.${extension}`

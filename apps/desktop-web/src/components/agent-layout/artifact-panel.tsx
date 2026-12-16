@@ -3,7 +3,7 @@ import { Minimize2, MoveDiagonal, X } from "lucide-react"
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-import { artifactIcons, fileArtifactIcon } from "./icon-registry"
+import { fileArtifactIcon, onlineArtifactIcon } from "./icon-registry"
 import { IconButton } from "./icon-button"
 import { panelContainers, type PanelContainer } from "./panel-registry"
 import type { PanelTab, PanelView } from "./panel-types"
@@ -84,8 +84,8 @@ function PanelHeaderAction({ children, label, onClick }: { children: React.React
 function PanelTabItem({ active, closable, onClose, onSelect, tab }: { active: boolean; closable: boolean; onClose: () => void; onSelect: () => void; tab: PanelTab }) {
   const TabIcon = tab.type === "file-preview"
     ? fileArtifactIcon(tab.fileName)
-    : tab.type === "browser" && tab.provider === "feishu"
-      ? artifactIcons.feishu
+    : tab.type === "browser"
+      ? onlineArtifactIcon(tab)
       : panelContainers[tab.type].icon
   return <div
     className={cn(

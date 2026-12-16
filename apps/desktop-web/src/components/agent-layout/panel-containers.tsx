@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronRight, Download, Ellipsis, ExternalLink, Globe2, House, Menu, Pencil, Pin, Plus, RotateCw, Search, ShieldCheck, SquareArrowOutUpRight, UsersRound } from "lucide-react"
 
 import { onlineArtifacts } from "./panel-data"
+import { FeishuSheetPreview, FeishuSlidesPreview } from "./feishu-office-preview"
 import { downloadDocument } from "./artifact-download"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -55,6 +56,8 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
   const [position, setPosition] = useState(0)
   const [revision, setRevision] = useState(0)
   const page = history[position]
+  const preview = page.provider === "feishu" ? page.officePreview : undefined
+  const previewKey = `${page.url}:${revision}`
   function navigate(next: BrowserView) {
     if (next.provider === "feishu") {
       onNavigate(next)
@@ -74,7 +77,9 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
       </ToolbarActions>
     </ToolbarRow>
     {page.provider === "feishu" && <FeishuDocumentHeader title={page.title} />}
-    <div key={page.url + revision} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
+    {preview?.type === "grid" ? <FeishuSheetPreview key={previewKey} sheet={preview} />
+      : preview?.type === "slides" ? <FeishuSlidesPreview key={previewKey} deck={preview} />
+      : <div key={previewKey} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
       <h2 className="mb-4 text-xl font-semibold">{page.title}</h2>
       {page.description && <MarkdownContent>{page.description}</MarkdownContent>}
       {page.provider !== "feishu" && <nav aria-label="相关页面" className="mt-6 flex flex-wrap gap-3 border-t pt-4">
@@ -82,7 +87,7 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
           <button key={item.url} className="text-sm text-info-foreground underline" onClick={() => navigate(item)}>{item.title}</button>
         )}
       </nav>}
-    </div>
+    </div>}
   </>
 }
 
