@@ -64,7 +64,7 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
     setPosition(position + 1)
   }
   return <>
-    {page.provider === "feishu" ? <FeishuDocumentHeader title={page.title} actions={actions} /> : <ToolbarRow>
+    <ToolbarRow>
       <ContainerAction label="后退" disabled={position === 0} onClick={() => setPosition(position - 1)}><ArrowLeft /></ContainerAction>
       <ContainerAction label="前进" disabled={position === history.length - 1} onClick={() => setPosition(position + 1)}><ArrowRight /></ContainerAction>
       <span className="min-w-0 flex-1 truncate rounded-lg bg-secondary px-3 py-1.5 text-sm">{new URL(page.url).hostname}</span>
@@ -72,7 +72,8 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
         <ContainerAction label="刷新" onClick={() => setRevision(revision + 1)}><RotateCw /></ContainerAction>
         <ContainerAction label="在浏览器打开" onClick={() => window.open(page.url, "_blank", "noopener,noreferrer")}><SquareArrowOutUpRight /></ContainerAction>
       </ToolbarActions>
-    </ToolbarRow>}
+    </ToolbarRow>
+    {page.provider === "feishu" && <FeishuDocumentHeader title={page.title} />}
     <div key={page.url + revision} className="min-h-0 flex-1 overflow-y-auto px-6 py-8">
       <h2 className="mb-4 text-xl font-semibold">{page.title}</h2>
       {page.description && <MarkdownContent>{page.description}</MarkdownContent>}
@@ -85,7 +86,7 @@ export function BrowserContainer({ view, actions, onNavigate }: { view: BrowserV
   </>
 }
 
-function FeishuDocumentHeader({ title, actions }: { title: string; actions?: ReactNode }) {
+function FeishuDocumentHeader({ title }: { title: string }) {
   return <header className="@container shrink-0 border-b">
     <div className="flex min-h-14 items-center gap-3 px-3">
       <div aria-hidden="true" className="hidden shrink-0 items-center gap-3 border-r pr-3 text-muted-foreground @min-[500px]:flex">
@@ -120,7 +121,6 @@ function FeishuDocumentHeader({ title, actions }: { title: string; actions?: Rea
           <Plus className="size-4" />
         </div>
       </div>
-      {actions && <ToolbarActions actions={actions} />}
     </div>
   </header>
 }
