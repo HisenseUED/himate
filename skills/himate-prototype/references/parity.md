@@ -25,7 +25,7 @@
 | 图片查看器 | `image-viewer.tsx`、`media-viewer.tsx` | `image-viewer.tsx`、`media-viewer.tsx` | 已对齐 | 移动工具栏在底部、可拖动、无 Tooltip | 6a3b514 / 5b23d74 |
 | 媒体下载 | `media-viewer.tsx`（示意） | `media-viewer.tsx`、`conversation-flow.tsx` | 已对齐 | 两端只作示意；移动端点击提示「媒体下载为演示操作」 | 未提交 / 未提交 |
 | 视频播放 | `video-player.tsx`（打开即播放） | `video-player.tsx`（手动播放） | 有意不同 | 移动浏览器限制自动播放 | da92115 / 5b23d74 |
-| 会话导航形态 | `sidebar.tsx`、`agent-shell.tsx` | `sidebar.tsx`、`agent-shell.tsx` | 有意不同 | 桌面侧栏 / 图标栏；移动抽屉 | 8fa09bd / 8fa09bd |
+| 会话导航形态 | `sidebar.tsx`、`agent-shell.tsx` | `sidebar.tsx`、`agent-shell.tsx` | 有意不同 | 桌面侧栏 / 图标栏，移动抽屉。两端均按当前页面高亮，消息区按会话 ID 切换 | 8fa09bd / 8fa09bd |
 | 置顶、重命名 | `sidebar.tsx`、`conversation-page.tsx` | `sidebar.tsx`、`conversation-page.tsx` | 已对齐 | — | 8fa09bd / 8fa09bd |
 | 删除对话 | `agent-shell.tsx`、`sidebar.tsx` | `agent-shell.tsx`、`sidebar.tsx`、`conversation-page.tsx` | 已对齐 | 两端相同的确认弹窗；移动删除当前对话后回新对话页 | 未提交 / 未提交 |
 | 待处理红点 | `sidebar.tsx` | `agent-shell.tsx`、`mobile-header.tsx` | 已对齐 | 判断条件相同，位置不同 | 8fa09bd / d5925a6 |

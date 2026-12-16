@@ -116,6 +116,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
   const mobileLayout = Boolean(renderHome)
   const useDrawer = mobileLayout || (panelOpen ? below980 : below660)
   const forceFullscreen = mobileLayout || below740
+  const sidebarConversationId = !homeVisible && !expertsVisible ? activeConversation?.id ?? null : null
   const sidebarDocked = sidebarOpen && !useDrawer
   const panelFullscreen = panelOpen && (forceFullscreen || panelFullscreenRequested)
 
@@ -391,7 +392,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           >
             <AgentSidebar
               config={config}
-              activeConversationId={activeConversation?.id ?? null}
+              activeConversationId={sidebarConversationId}
               darkMode={darkMode}
               onCollapse={() => setSidebarOpen(false)}
               onDarkModeChange={setDarkMode}
@@ -535,7 +536,7 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
           >
             <AgentSidebar
               config={config}
-              activeConversationId={activeConversation?.id ?? null}
+              activeConversationId={sidebarConversationId}
               darkMode={darkMode}
               drawer
               onClose={() => setSidebarDrawerOpen(false)}

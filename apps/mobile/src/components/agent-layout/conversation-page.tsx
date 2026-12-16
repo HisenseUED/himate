@@ -56,6 +56,7 @@ export function ConversationPage({ config, conversation, createDraftScene, onSce
       </header>
 
       <ConversationSection
+        key={conversation.id}
         approvalStatus={conversation.approvalStatus}
         composerExpertOptions={config.composerExpertOptions}
         composerExpertVisualKeys={config.composerExpertVisualKeys}
