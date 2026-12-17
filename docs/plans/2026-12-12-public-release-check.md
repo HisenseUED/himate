@@ -1,4 +1,4 @@
-# 改为公开前检查（待维护者决定）
+# 改为公开前检查
 
 - 日期：2026-12-12（Asia/Shanghai）
 - 对应方案：[himate-prototype skill 方案](2026-12-12-himate-prototype-skill.md) 第 8 节第 5 步
@@ -11,7 +11,11 @@
 - 跟踪文件中没有邮箱和手机号；没有 Figma 临时下载链接或带签名的临时链接。
 - 本机配置 `.workbuddy/`、`*.genie`、`.env*`、`.ued-tmp/` 均被 `.gitignore` 忽略。
 
-## 需要你决定
+## 处理结果
+
+维护者决定：P1 删除、P2 替换 key、P3 / P4 保留原样（大图压缩为 WebP）、P5 改为 noreply；采用原仓库改写历史，2026-12-17 实施，见 [ADR 0015](../decisions/0015-history-rewrite-before-public.md)。改写后全部历史中 UED 文档、Figma key、个人邮箱、被替换 PNG、本机路径均为 0。仍需在改为公开前联系 GitHub 支持清除旧提交缓存。
+
+## 当时的检查项
 
 | 编号 | 内容 | 位置 | 说明 | 我的建议 |
 | --- | --- | --- | --- | --- |
