@@ -1,0 +1,4 @@
+interface:
+  display_name: "HiMate 运营 Banner"
+  short_description: "将活动简报或海报制作成专家市场双端无字配图和带文案预览"
+  default_prompt: "请用 $himate-banner 根据我的活动信息制作专家市场桌面端和移动端 Banner，并检查窄屏排版。"
