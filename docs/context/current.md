@@ -20,7 +20,7 @@
 
 运营素材制作见 [himate-banner](../../skills/himate-banner/SKILL.md)，独立于应用运行，交付到背景图、文案和模拟预览为止。
 
-专家市场双端轮播先展示两条运营活动，再展示三条专家推荐。活动未配置跳转，文案在两端 expert-data.ts，背景位于各端 public/generated-banners。
+「AI 办公场景征集」采用浅绿微调版背景。专家市场双端轮播先展示两条运营活动，再展示三条专家推荐。活动未配置跳转，文案在两端 expert-data.ts，背景位于各端 public/generated-banners。
 
 已整理移动端产出物的宿主预览截图，涵盖文件、在线制品、媒体和浏览器更多菜单。
 
