@@ -53,7 +53,7 @@ HiMate/
 
 ## 版本管理
 
-代码仓库：[ysredcity/himate](https://github.com/ysredcity/himate)（私有）；默认分支 `main`。根目录为 Git 仓库。提交和推送按用户授权执行，CI、部署及版本发布尚未配置。
+代码仓库：[ysredcity/himate](https://github.com/ysredcity/himate)（公开）；默认分支 `main`。根目录为 Git 仓库。提交和推送按用户授权执行，CI、部署及版本发布尚未配置。
 
 ## 当前产品范围
 

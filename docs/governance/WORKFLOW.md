@@ -47,4 +47,4 @@ npm run gate
 
 用户或适用指令明确要求并行后，主负责者划分文件所有权并记录交接点。共享目录中避免同文件竞争；整体验证由主负责者完成。
 
-当前已初始化 Git，默认分支为 main；当前工作分支以实际检查为准，origin 指向用户指定的私有 GitHub 仓库，见 [ADR 0003](../decisions/0003-github-version-control.md)。尚未配置 CI 或部署。提交、推送及合并依据本轮明确授权执行，不把首次推送请求扩展为永久自动发布规则，不把写入 changelog 当作已经发布。版本发布需用户明确要求，并记录版本、范围、检查和实际发布目标。
+当前已初始化 Git，默认分支为 main；当前工作分支以实际检查为准，origin 指向用户指定的 GitHub 仓库（2026-12-17 起公开），见 [ADR 0003](../decisions/0003-github-version-control.md) 与 [ADR 0015](../decisions/0015-history-rewrite-before-public.md)。尚未配置 CI 或部署。提交、推送及合并依据本轮明确授权执行，不把首次推送请求扩展为永久自动发布规则，不把写入 changelog 当作已经发布。版本发布需用户明确要求，并记录版本、范围、检查和实际发布目标。

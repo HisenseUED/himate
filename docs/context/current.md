@@ -14,7 +14,7 @@
 ## 运行
 
 - 桌面 `npm run dev -- --host 127.0.0.1 --port 5173`；移动 `npm run dev:mobile`（5174）。两者当前后台运行。
-- Git：默认分支 main，远端为私有仓库 `ysredcity/himate`，计划在 skill 完成后改为公开。
+- Git：默认分支 main，远端为公开仓库 `ysredcity/himate`（2026-12-17 改写历史后公开，见 ADR 0015）。
 
 ## 当前任务
 
