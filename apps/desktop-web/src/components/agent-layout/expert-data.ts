@@ -49,5 +49,11 @@ export const expertRecommendations = [
   { id: "business", background: "/generated-banners/expert-business.webp", title: "从业务数据，找到下一步方向", description: "梳理经营指标与变化趋势，让分析成为行动的起点。" },
 ]
 
+export const marketBanners = [
+  { id: "agent", background: "/generated-banners/agent.webp", tone: "light", title: "智能体市场焕新升级", description: "全面汇聚海信企业级智能体\n助力快速pick业务所需AI能力" },
+  { id: "ai-work", background: "/generated-banners/ai-work.webp", tone: "light", title: "AI 办公场景征集", description: "主题焕新，心意加码\n把重复活儿交给 AI，把精力还给真正的创造" },
+  ...expertRecommendations.map((item) => ({ ...item, expertId: item.id })),
+]
+
 /** 演示初始数据：已提交申请、仍在审核中的无权限专家（不会自动通过） */
 export const initialPendingPermissionIds = ["design"]
