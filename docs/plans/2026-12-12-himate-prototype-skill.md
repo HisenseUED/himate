@@ -52,7 +52,7 @@ skills/himate-prototype/
 SKILL.md 开头定义唯一来源：
 
 ```text
-仓库：https://github.com/ysredcity/himate
+仓库：https://github.com/HisenseUED/himate
 版本：main（之后可改为发布标签，如 v1.2.0）
 ```
 

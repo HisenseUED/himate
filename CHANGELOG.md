@@ -3,6 +3,7 @@
 记录用户可见行为、工程结构和协作契约的实际变化。新条目追加到 `[Unreleased]`；只在明确发布时建立版本节点。本文件不代替任务计划或运行日志。
 
 ## [Unreleased]
+- 仓库由 `ysredcity/himate` 转移到 `HisenseUED/himate`（保持公开，历史与分支不变，旧地址自动跳转）；README、`himate-prototype` Skill 与当前上下文中的仓库地址同步更新。
 - 仓库改为公开；本地参考图目录 `images/` 不入库。
 - 改写仓库历史：移除企业内部 UED 原始文档、Figma 文件 key 与被替换的大尺寸 PNG，作者邮箱改为 GitHub noreply。所有提交号已变化，旧克隆需删除后重新克隆（见 ADR 0015）。
 

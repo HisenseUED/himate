@@ -12,7 +12,7 @@ HiMate 是企业 AI 工作台的前端 Mock 原型，桌面网页和独立移动
 ## 来源
 
 ```text
-仓库：https://github.com/ysredcity/himate
+仓库：https://github.com/HisenseUED/himate
 版本：main
 ```
 
