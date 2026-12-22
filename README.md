@@ -1,6 +1,6 @@
 # HiMate · 企业 AI 工作台
 
-基于 hisense-common-shadcn v2.0.1 的企业 AI 工作台前端 Demo。应用代码位于 `apps/desktop-web/` 与 `apps/mobile/`；仓库根目录负责治理、文档与统一命令。
+基于 hisense-common-shadcn v2.0.2 的企业 AI 工作台前端 Demo。应用代码位于 `apps/desktop-web/` 与 `apps/mobile/`；仓库根目录负责治理、文档与统一命令。
 
 ## 开始使用
 
@@ -30,7 +30,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 开发与单端构建使用仓内文件。根 gate 和基准命令需要一份与 [版本锁](base-version.json) 一致的只读检出。默认使用同级目录，初次准备可执行以下命令。
 
 ```sh
-git clone --branch v2.0.1 --depth 1 https://github.com/HisenseUED/hisense-common-shadcn ../hisense-common-shadcn
+git clone --branch v2.0.2 --depth 1 https://github.com/HisenseUED/hisense-common-shadcn ../hisense-common-shadcn
 npm run check:base
 ```
 

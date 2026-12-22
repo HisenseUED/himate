@@ -1,5 +1,5 @@
 import { NavAttentionContext } from "./mobile-header"
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -10,21 +10,24 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { ArtifactPanel } from "./artifact-panel"
+import { ArtifactPanel, ImageViewer, MediaFallback } from "./lazy-artifacts"
 import { ChatWorkspace } from "./chat-workspace"
-import { ExpertPage, type ExpertPermission } from "./expert-page"
+import type { ExpertPermission } from "./expert-page"
 import { InstalledExpertsContext } from "./expert-context"
 import { expertCatalog, initialPendingPermissionIds, initialScheduledExpertIds, type Expert } from "./expert-data"
 import { addScheduledExpert, installedExpertIds, removeScheduledExpert, resolveDelegatedExpert, SCHEDULED_EXPERT_LIMIT } from "./expert-rules"
-import { AgentSidebar, type Conversation } from "./sidebar"
+import type { Conversation } from "./sidebar"
 import { matchTrigger } from "@/agent-ui/script-engine/match"
 import type { ImmersiveAgentAppProps, ImmersiveConversationMeta, ImmersiveConversationScene, MessageAttachment } from "@/agent-ui/immersive/contracts"
 import { splitSentContext } from "./message-context"
-import { ImageViewer } from "./image-viewer"
-import { VideoPlayer } from "./video-player"
+import { usePreloadMarkdown } from "./use-preload-markdown"
 import { embeddedInHost, HOST_BACK, isHostBridgeMessage, readStoredDarkMode, reportBackState, reportTabBar, THEME } from "@/preview/host-bridge"
 import { type ArtifactTarget, type MediaView, type PanelView } from "./panel-types"
 import { rem } from "@/lib/design-scale"
+
+const AgentSidebar = lazy(() => import("./sidebar").then(({ AgentSidebar }) => ({ default: AgentSidebar })))
+const ExpertPage = lazy(() => import("./expert-page").then(({ ExpertPage }) => ({ default: ExpertPage })))
+const VideoPlayer = lazy(() => import("./video-player").then(({ VideoPlayer }) => ({ default: VideoPlayer })))
 
 const SIDEBAR_WIDTH = 240
 const PANEL_MIN_WIDTH = 320
@@ -74,6 +77,7 @@ type AgentShellProps = ImmersiveAgentAppProps & {
 }
 
 export function AgentShell({ config, scenes, initialPinnedConversations = [], initialConversations = [], createDraftScene, renderHome }: AgentShellProps) {
+  usePreloadMarkdown()
   const scenesById = Object.fromEntries(scenes.map((scene) => [scene.id, scene]))
   const withDerivedApproval = (item: ImmersiveConversationMeta): Conversation => {
     const scene = scenesById[item.id]
@@ -390,28 +394,30 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
               sidebarOpen ? "w-60" : "w-0",
             )}
           >
-            <AgentSidebar
-              config={config}
-              activeConversationId={sidebarConversationId}
-              darkMode={darkMode}
-              onCollapse={() => setSidebarOpen(false)}
-              onDarkModeChange={setDarkMode}
-              showThemeToggle={!hostControlsTheme}
-              onOpenExperts={openExperts}
-              expertsActive={expertsVisible}
-              onNewChat={() => openConversation(null)}
-              onPinnedChange={changePinnedState}
-              onDelete={setDeletingConversation}
-              onRename={startRenaming}
-              onSelectConversation={openConversation}
-              readConversationIds={readConversationIds}
-              pinnedConversations={pinnedConversations}
-              conversations={conversations}
-              className={cn(
-                "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
-                sidebarOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0 pointer-events-none",
-              )}
-            />
+            <Suspense fallback={<div role="status" className="grid h-full bg-sidebar w-60 place-items-center text-sm text-muted-foreground">正在加载会话列表…</div>}>
+              <AgentSidebar
+                config={config}
+                activeConversationId={sidebarConversationId}
+                darkMode={darkMode}
+                onCollapse={() => setSidebarOpen(false)}
+                onDarkModeChange={setDarkMode}
+                showThemeToggle={!hostControlsTheme}
+                onOpenExperts={openExperts}
+                expertsActive={expertsVisible}
+                onNewChat={() => openConversation(null)}
+                onPinnedChange={changePinnedState}
+                onDelete={setDeletingConversation}
+                onRename={startRenaming}
+                onSelectConversation={openConversation}
+                readConversationIds={readConversationIds}
+                pinnedConversations={pinnedConversations}
+                conversations={conversations}
+                className={cn(
+                  "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
+                  sidebarOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0 pointer-events-none",
+                )}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -426,16 +432,18 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
               {renderHome({ openSidebar, startNewConversation: () => openConversation(null), hasAttention })}
             </div>
           ) : expertsVisible ? (
-            <ExpertPage
-              scheduledIds={scheduledExpertIds}
-              permissionOf={expertPermission}
-              onRequestPermission={requestExpertPermission}
-              isSidebarDocked={sidebarDocked}
-              onOpenSidebar={openSidebar}
-              onAdd={addExpertToSchedule}
-              onRemove={removeExpertFromSchedule}
-              onSummon={summonExpert}
-            />
+            <Suspense fallback={<div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">正在加载专家…</div>}>
+              <ExpertPage
+                scheduledIds={scheduledExpertIds}
+                permissionOf={expertPermission}
+                onRequestPermission={requestExpertPermission}
+                isSidebarDocked={sidebarDocked}
+                onOpenSidebar={openSidebar}
+                onAdd={addExpertToSchedule}
+                onRemove={removeExpertFromSchedule}
+                onSummon={summonExpert}
+              />
+            </Suspense>
           ) : (
           <ChatWorkspace
             config={config}
@@ -534,33 +542,35 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
               drawerTouchStart.current = null
             }}
           >
-            <AgentSidebar
-              config={config}
-              activeConversationId={sidebarConversationId}
-              darkMode={darkMode}
-              drawer
-              onClose={() => setSidebarDrawerOpen(false)}
-              onCollapse={() => setSidebarDrawerOpen(false)}
-              onDarkModeChange={setDarkMode}
-              showThemeToggle={!hostControlsTheme}
-              onOpenExperts={openExperts}
-              expertsActive={expertsVisible}
-              onNewChat={() => {
-                openConversation(null)
-                setSidebarDrawerOpen(false)
-              }}
-              onPinnedChange={changePinnedState}
-              onDelete={setDeletingConversation}
-              onRename={startRenaming}
-              onSelectConversation={(conversation) => {
-                openConversation(conversation)
-                setSidebarDrawerOpen(false)
-              }}
-              readConversationIds={readConversationIds}
-              pinnedConversations={pinnedConversations}
-              conversations={conversations}
-              className="w-80 [--sidebar-width:320px]"
-            />
+            <Suspense fallback={<div role="status" className="grid h-full bg-sidebar w-80 place-items-center text-sm text-muted-foreground">正在加载会话列表…</div>}>
+              <AgentSidebar
+                config={config}
+                activeConversationId={sidebarConversationId}
+                darkMode={darkMode}
+                drawer
+                onClose={() => setSidebarDrawerOpen(false)}
+                onCollapse={() => setSidebarDrawerOpen(false)}
+                onDarkModeChange={setDarkMode}
+                showThemeToggle={!hostControlsTheme}
+                onOpenExperts={openExperts}
+                expertsActive={expertsVisible}
+                onNewChat={() => {
+                  openConversation(null)
+                  setSidebarDrawerOpen(false)
+                }}
+                onPinnedChange={changePinnedState}
+                onDelete={setDeletingConversation}
+                onRename={startRenaming}
+                onSelectConversation={(conversation) => {
+                  openConversation(conversation)
+                  setSidebarDrawerOpen(false)
+                }}
+                readConversationIds={readConversationIds}
+                pinnedConversations={pinnedConversations}
+                conversations={conversations}
+                className="w-80 [--sidebar-width:320px]"
+              />
+            </Suspense>
             <button
               aria-label="关闭导航"
               className="flex-1 bg-black/40 backdrop-blur-[1px]"
@@ -606,7 +616,11 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
         </Dialog>
         {/* 用 src 作为挂载 key，切换图片时自然回到默认缩放 */}
         {mediaView?.type === "image" && <ImageViewer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
-        {mediaView?.type === "video" && <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
+        {mediaView?.type === "video" && (
+          <Suspense fallback={<MediaFallback onClose={() => setMediaView(null)} />}>
+            <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />
+          </Suspense>
+        )}
         </main>
       </SidebarProvider>
     </TooltipProvider>

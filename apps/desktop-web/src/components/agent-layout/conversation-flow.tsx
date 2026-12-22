@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import { Brain, Check, ChevronRight, Circle, Code2, Database, Download, FileText, Globe2, Hammer, ListTodo, Play, Plug, Puzzle, Search } from "lucide-react"
 
 import { Attachment, AttachmentAction, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
@@ -11,6 +11,7 @@ import { contextIcons, fileArtifactIcon, onlineArtifactIcon, type ContextType } 
 import { hasInlineTags, INLINE_TAG_CLASS, parseInlineTags } from "./inline-tag"
 import { CopyAction, FeedbackActions, RegenerateAction } from "./message-actions"
 import { MarkdownContent } from "./markdown-content"
+import { loadMarkdownRenderer } from "./use-preload-markdown"
 import { AgentAvatar, LibraryFileIcon } from "./resource-visuals"
 import { ClarificationFormCard } from "./clarification-form-card"
 import type { ProductBlockAction } from "@/agent-ui/conversation"
@@ -523,10 +524,25 @@ function TaskExecutionStep({ step, onOpenArtifact }: { step: ExecutionStepData; 
   </div>
 }
 
+const AssistantMarkdown = lazy(loadMarkdownRenderer)
+
+// HiMate 剧本的答复用空行分段、双星号加粗。慢网下先按相同间距和字重显示，避免下方制品卡片移位。
+function AnswerFallback({ content }: { content: string }) {
+  return content.split(/\n{2,}/).map((paragraph, index) => (
+    <p key={index}>
+      {paragraph.split(/\*\*([^*\n]+)\*\*/g).map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)}
+    </p>
+  ))
+}
+
 export function AssistantMessage({ attachments, clarification, clarificationSubmitted = false, content, needsApproval = false, needsReply = false, onClarificationSubmit, onOpenArtifact, onRegenerate, regenerateDisabled, timestamp }: { onRegenerate?: () => void; regenerateDisabled?: boolean; attachments?: AssistantAttachment[]; clarification?: ClarificationFormData; clarificationSubmitted?: boolean; content: string; timestamp: string; kind?: "answer" | "question"; needsApproval?: boolean; needsReply?: boolean; onClarificationSubmit?: (formId: string) => void; onOpenArtifact?: OpenArtifact }) {
   return <div className="space-y-3">
     {(needsApproval || needsReply) && <div className={cn("flex items-center gap-2 text-sm font-medium", needsApproval ? "text-destructive-foreground" : "text-primary")}><ListTodo className="size-4" />{needsApproval ? "需要你的批准" : "需要你的回复"}</div>}
-    <MarkdownContent>{content}</MarkdownContent>
+    <div className="typeset">
+      <Suspense fallback={<AnswerFallback content={content} />}>
+        <AssistantMarkdown>{content}</AssistantMarkdown>
+      </Suspense>
+    </div>
     <MessageAttachmentList attachments={attachments} onOpenArtifact={onOpenArtifact} align="start" />
     {clarification && <ClarificationFormCard form={clarification} submitted={clarificationSubmitted} onSubmit={onClarificationSubmit} />}
     <div className="flex items-center gap-1 text-ring"><CopyAction content={content} /><FeedbackActions />{onRegenerate && <RegenerateAction disabled={regenerateDisabled} onClick={onRegenerate} />}<span className="mx-1 h-4 w-px bg-border" /><time className="text-sm">{timestamp}</time></div>

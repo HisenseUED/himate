@@ -1,6 +1,6 @@
 # 与 hisense-common-shadcn 的关系
 
-基准为 [hisense-common-shadcn v2.0.1](https://github.com/HisenseUED/hisense-common-shadcn/tree/v2.0.1/skills/hisense-common-shadcn)。版本与完整提交见 [base-version.json](../../../base-version.json)。维护者读取该版本仓库内的 skill 和 references。
+基准为 [hisense-common-shadcn v2.0.2](https://github.com/HisenseUED/hisense-common-shadcn/tree/v2.0.2/skills/hisense-common-shadcn)。版本与完整提交见 [base-version.json](../../../base-version.json)。维护者读取该版本仓库内的 skill 和 references。
 
 ## 调用时机
 
@@ -20,7 +20,7 @@
 
 ## 沿用基准
 
-移动端 402 等比缩放、关闭 hover 与 Tooltip、宿主返回及模拟键盘见基准 [mobile-shell.md](https://github.com/HisenseUED/hisense-common-shadcn/blob/v2.0.1/skills/hisense-common-shadcn/references/patterns/mobile-shell.md)。独立移动 Composer 也沿用该形态，业务入口和专家选择见 [移动 Agent](rules/mobile-agent.md)。选中态、推荐 label、浏览器 provider、文件 asset 与危险按钮由基准提供。
+移动端 402 等比缩放、关闭 hover 与 Tooltip、宿主返回及模拟键盘见基准 [mobile-shell.md](https://github.com/HisenseUED/hisense-common-shadcn/blob/v2.0.2/skills/hisense-common-shadcn/references/patterns/mobile-shell.md)。独立移动 Composer 也沿用该形态，业务入口和专家选择见 [移动 Agent](rules/mobile-agent.md)。选中态、推荐 label、浏览器 provider、文件 asset 与危险按钮由基准提供。
 
 ## 产品例外
 

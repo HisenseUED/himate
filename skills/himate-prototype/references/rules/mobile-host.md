@@ -1,6 +1,6 @@
 # 移动端飞书工作台预览
 
-HiMate 默认启用宿主预览。两种入口、缩放、触屏、逐层返回和键盘机制沿用基准 [patterns/mobile-shell.md](https://github.com/HisenseUED/hisense-common-shadcn/blob/v2.0.1/skills/hisense-common-shadcn/references/patterns/mobile-shell.md) 第 1–3、6–8 节。宿主与产品共用 `apps/mobile/src/preview/host-bridge.ts` 的 `host:` 消息。
+HiMate 默认启用宿主预览。两种入口、缩放、触屏、逐层返回和键盘机制沿用基准 [patterns/mobile-shell.md](https://github.com/HisenseUED/hisense-common-shadcn/blob/v2.0.2/skills/hisense-common-shadcn/references/patterns/mobile-shell.md) 第 1–3、6–8 节。宿主与产品共用 `apps/mobile/src/preview/host-bridge.ts` 的 `host:` 消息。
 
 ## 返回、主题、Tab 栏
 

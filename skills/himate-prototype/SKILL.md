@@ -7,7 +7,7 @@ metadata:
 
 # HiMate Prototype
 
-HiMate 是企业 AI 工作台的前端 Mock 原型，桌面网页和独立移动网页两个应用，不共享源码。基础为 hisense-common-shadcn v2.0.1。本 skill 维护业务规则、参照实现和迭代流程。
+HiMate 是企业 AI 工作台的前端 Mock 原型，桌面网页和独立移动网页两个应用，不共享源码。基础为 hisense-common-shadcn v2.0.2。本 skill 维护业务规则、参照实现和迭代流程。
 
 ## 来源
 

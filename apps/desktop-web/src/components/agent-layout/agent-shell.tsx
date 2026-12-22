@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -9,8 +9,8 @@ import { useMediaQuery } from "@/hooks/use-media-query"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { ArtifactPanel } from "./artifact-panel"
-import { ExpertPage, type ExpertPermission } from "./expert-page"
+import { ArtifactPanel, ImageViewer, MediaFallback } from "./lazy-artifacts"
+import type { ExpertPermission } from "./expert-page"
 import { expertCatalog, initialPendingPermissionIds, initialScheduledExpertIds, type Expert } from "./expert-data"
 import { addScheduledExpert, installedExpertIds, removeScheduledExpert, resolveDelegatedExpert, SCHEDULED_EXPERT_LIMIT } from "./expert-rules"
 import { ChatWorkspace } from "./chat-workspace"
@@ -19,9 +19,11 @@ import { matchTrigger } from "@/agent-ui/script-engine/match"
 import type { ImmersiveAgentAppProps, ImmersiveConversationMeta, ImmersiveConversationScene, MessageAttachment } from "@/agent-ui/immersive/contracts"
 import { formatTimestamp } from "@/agent-ui/immersive/contracts"
 import { splitSentContext } from "./message-context"
-import { VideoPlayer } from "./video-player"
-import { ImageViewer } from "./image-viewer"
+import { usePreloadMarkdown } from "./use-preload-markdown"
 import { panelViewKey, type ArtifactTarget, type MediaView, type PanelTab, type PanelView } from "./panel-types"
+
+const ExpertPage = lazy(() => import("./expert-page").then(({ ExpertPage }) => ({ default: ExpertPage })))
+const VideoPlayer = lazy(() => import("./video-player").then(({ VideoPlayer }) => ({ default: VideoPlayer })))
 
 const SIDEBAR_WIDTH = 240
 const SIDEBAR_RAIL_WIDTH = 52
@@ -58,6 +60,7 @@ function resolveSceneForInput(content: string, scenes: readonly ImmersiveConvers
 }
 
 export function AgentShell({ config, scenes, initialPinnedConversations = [], initialConversations = [], createDraftScene }: ImmersiveAgentAppProps) {
+  usePreloadMarkdown()
   const scenesById = Object.fromEntries(scenes.map((scene) => [scene.id, scene]))
   const withDerivedApproval = (item: ImmersiveConversationMeta): Conversation => {
     const scene = scenesById[item.id]
@@ -411,16 +414,20 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
             mobileDrawer && !panelFullscreen && "translate-x-80",
           )}
         >
-          {page === "experts" ? <ExpertPage
-            scheduledIds={scheduledExpertIds}
-            permissionOf={expertPermission}
-            onRequestPermission={requestExpertPermission}
-            isSidebarDocked={sidebarDocked}
-            onOpenSidebar={openSidebar}
-            onAdd={addExpertToSchedule}
-            onRemove={(id) => setScheduledExpertIds((ids) => removeScheduledExpert(ids, id, expertCatalog))}
-            onSummon={summonExpert}
-          /> : <ChatWorkspace
+          {page === "experts" ? (
+            <Suspense fallback={<div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">正在加载专家…</div>}>
+              <ExpertPage
+                scheduledIds={scheduledExpertIds}
+                permissionOf={expertPermission}
+                onRequestPermission={requestExpertPermission}
+                isSidebarDocked={sidebarDocked}
+                onOpenSidebar={openSidebar}
+                onAdd={addExpertToSchedule}
+                onRemove={(id) => setScheduledExpertIds((ids) => removeScheduledExpert(ids, id, expertCatalog))}
+                onSummon={summonExpert}
+              />
+            </Suspense>
+          ) : <ChatWorkspace
             initialExpert={homeExpert}
             onSceneChange={(conversation, scene) => {
               const update = (items: Conversation[]) => items.map((item) => item.id === conversation.id ? { ...item, scene } : item)
@@ -601,7 +608,11 @@ export function AgentShell({ config, scenes, initialPinnedConversations = [], in
         </Dialog>
         {/* 用 src 作为挂载 key，切换图片时自然回到默认缩放 */}
         {mediaView?.type === "image" && <ImageViewer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
-        {mediaView?.type === "video" && <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />}
+        {mediaView?.type === "video" && (
+          <Suspense fallback={<MediaFallback onClose={() => setMediaView(null)} />}>
+            <VideoPlayer key={mediaView.src} view={mediaView} onClose={() => setMediaView(null)} />
+          </Suspense>
+        )}
         </main>
       </SidebarProvider>
     </TooltipProvider>

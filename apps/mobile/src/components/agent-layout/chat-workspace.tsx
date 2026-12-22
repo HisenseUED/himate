@@ -1,10 +1,12 @@
-import { ConversationPage } from "./conversation-page"
-import { NewConversationPage } from "./new-conversation-page"
+import { lazy, Suspense } from "react"
 import type { Conversation } from "./sidebar"
 import type { ContextItem } from "./composer"
 import type { AppConfig } from "@/agent-ui/immersive/contracts"
 import type { ArtifactTarget } from "@/agent-ui/immersive/contracts"
 import { cn } from "@/lib/utils"
+
+const ConversationPage = lazy(() => import("./conversation-page").then(({ ConversationPage }) => ({ default: ConversationPage })))
+const NewConversationPage = lazy(() => import("./new-conversation-page").then(({ NewConversationPage }) => ({ default: NewConversationPage })))
 
 type ChatWorkspaceProps = {
   config: AppConfig
@@ -53,32 +55,34 @@ export function ChatWorkspace({
       // 富余空间全部留给独立面板，因为网页与文档预览越宽越好读。
       panelAtDefaultSplit && "w-[clamp(420px,50%,800px)] flex-none",
     )}>
-      {activeConversation ? (
-        <ConversationPage
-          config={config}
-          createDraftScene={createDraftScene}
-          onSceneChange={onSceneChange}
-          onDelete={onDelete}
-          conversation={activeConversation}
-          pinned={activeConversationPinned}
-          isSidebarDocked={isSidebarDocked}
-          onNewChat={onNewChat}
-          onOpenSidebar={onOpenSidebar}
-          onOpenArtifact={onOpenArtifact}
-          onApprovalStatusChange={onApprovalStatusChange}
-          onPinnedChange={onPinnedChange}
-          onRename={onRename}
-        />
-      ) : (
-        <NewConversationPage
-          key={summonedExpert?.key ?? "new"}
-          initialExpert={summonedExpert?.name ?? null}
-          config={config}
-          isSidebarDocked={isSidebarDocked}
-          onOpenSidebar={onOpenSidebar}
-          onStartConversation={onStartConversation}
-        />
-      )}
+      <Suspense fallback={<div role="status" className="grid flex-1 place-items-center text-sm text-muted-foreground">正在加载对话…</div>}>
+        {activeConversation ? (
+          <ConversationPage
+            config={config}
+            createDraftScene={createDraftScene}
+            onSceneChange={onSceneChange}
+            onDelete={onDelete}
+            conversation={activeConversation}
+            pinned={activeConversationPinned}
+            isSidebarDocked={isSidebarDocked}
+            onNewChat={onNewChat}
+            onOpenSidebar={onOpenSidebar}
+            onOpenArtifact={onOpenArtifact}
+            onApprovalStatusChange={onApprovalStatusChange}
+            onPinnedChange={onPinnedChange}
+            onRename={onRename}
+          />
+        ) : (
+          <NewConversationPage
+            key={summonedExpert?.key ?? "new"}
+            initialExpert={summonedExpert?.name ?? null}
+            config={config}
+            isSidebarDocked={isSidebarDocked}
+            onOpenSidebar={onOpenSidebar}
+            onStartConversation={onStartConversation}
+          />
+        )}
+      </Suspense>
     </section>
   )
 }

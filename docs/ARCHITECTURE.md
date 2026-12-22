@@ -14,7 +14,7 @@
 
 ## 共享层依赖边界
 
-[ADR 0016](decisions/0016-align-hisense-common-shadcn.md) 将共享源固定到 [版本锁](../base-version.json) 中的 hisense-common-shadcn v2.0.1。根 [同步脚本](../scripts/sync-base.mjs) 校验基准仓库中的标签指向锁定的完整 SHA，并直接从该提交读取已物化的 immersive-starter 与 mobile-starter 文件。基准只参与同步与检查，运行、安装和单端构建不跨仓库解析模块。
+[ADR 0016](decisions/0016-align-hisense-common-shadcn.md) 将共享源固定到 [版本锁](../base-version.json) 中的 hisense-common-shadcn v2.0.2。根 [同步脚本](../scripts/sync-base.mjs) 校验基准仓库中的标签指向锁定的完整 SHA，并直接从该提交读取已物化的 immersive-starter 与 mobile-starter 文件。基准只参与同步与检查，运行、安装和单端构建不跨仓库解析模块。
 
 - 共享层包含会话、剧本引擎、契约、主题、排版、基础组件、hooks、工具与检查脚本。移动另有宿主、缩放和禁用 hover 的构建配置。agent-layout 按文件选择，归属与例外见 [基准关系](../skills/himate-prototype/references/base-relation.md)。
 - 两端的 panel-types.ts 从共享 PanelView 派生飞书格式和只读预览，移动再为 asset 增补可选的分页图片。下载地址、预览地址和 provider 取自共享契约。

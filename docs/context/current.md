@@ -18,7 +18,7 @@
 
 ## 当前基准与验证（2026-12-22）
 
-- 双端已对齐 hisense-common-shadcn v2.0.1，见 [ADR 0016](../decisions/0016-align-hisense-common-shadcn.md)。共享层只用 `npm run sync:base` 更新。根 gate 需要同级基准检出或 HCS_BASE，操作见 [README](../../README.md#基准仓库)。
+- 双端已对齐 hisense-common-shadcn v2.0.2（首屏按需加载，入口桌面 376 kB、移动 346 kB），见 [ADR 0016](../decisions/0016-align-hisense-common-shadcn.md)。共享层只用 `npm run sync:base` 更新。根 gate 需要同级基准检出或 HCS_BASE，操作见 [README](../../README.md#基准仓库)。
 - 专家、工作台、推荐、飞书与 Office 预览由产品维护。专家市场先展示两条活动，再展示三条专家推荐。运营素材流程见 [himate-banner](../../skills/himate-banner/SKILL.md)。
 - 两端门禁、宿主协议测试、92 组双主题对图及桌面与移动交互结果见 [验收记录](../verification/2026-12-22-base.md) 与 [最近交接](handoff.md)。两端构建仍有主包超过 500 kB 提示。
 

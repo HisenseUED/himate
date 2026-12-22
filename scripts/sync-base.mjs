@@ -16,8 +16,9 @@ const trees = [
 ]
 const files = ['src/agent-ui/immersive/contracts.ts', 'src/lib/utils.ts']
 const layout = [
-  'artifact-download.ts', 'clarification-form-card.tsx', 'file-meta.ts', 'inline-tag.ts',
-  'markdown-content.tsx', 'message-context.ts', 'pill-button.tsx', 'product-block-renderer.tsx', 'scenes.ts',
+  'artifact-download.ts', 'clarification-form-card.tsx', 'date-range-calendar.tsx', 'file-meta.ts', 'inline-tag.ts',
+  'lazy-artifacts.tsx', 'lazy-conversation-section.tsx', 'markdown-content.tsx', 'markdown-renderer.tsx',
+  'message-context.ts', 'pill-button.tsx', 'product-block-renderer.tsx', 'scenes.ts', 'use-preload-markdown.ts',
 ]
 const apps = [
   {

@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { IconButton } from "./icon-button"
 import type { Conversation } from "./sidebar"
-import { ConversationSection } from "./conversation-section"
+import { LazyConversationSection } from "./lazy-conversation-section"
 import type { AppConfig, ArtifactTarget, MessageAttachment } from "@/agent-ui/immersive/contracts"
 
 type ConversationPageProps = {
@@ -60,7 +60,7 @@ export function ConversationPage({ onSceneChange, config, conversation, createDr
         ) : <ConversationMoreMenu conversation={conversation} pinned={pinned} onPinnedChange={onPinnedChange} onDelete={onDelete} onRename={onRename} />}
       </header>
 
-      <ConversationSection
+      <LazyConversationSection
         key={conversation.id}
         onSceneChange={(updated) => onSceneChange(conversation, updated)}
         createDraftScene={createDraftScene}

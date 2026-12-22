@@ -7,7 +7,7 @@ import { ConversationFlow, type ProductBlockRenderer } from "./conversation-flow
 import { useDemoPlayback } from "./use-demo-playback"
 import { splitSentContext } from "./message-context"
 
-type ConversationSectionProps = {
+export type ConversationSectionProps = {
   createDraftScene: import("@/agent-ui/immersive/contracts").ImmersiveDraftSceneFactory
   approvalStatus?: "pending" | "approved" | "rejected"
   composerExpertOptions?: readonly string[]
