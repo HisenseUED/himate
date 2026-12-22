@@ -1,3 +1,61 @@
+.host-preview {
+  --background: rgb(255 255 255);
+  --foreground: rgb(38 38 38);
+  --muted: rgb(243 244 246);
+  --muted-foreground: rgb(115 115 115);
+  --primary: rgb(0 150 137);
+  --primary-foreground: rgb(255 255 255);
+  --border: rgb(229 231 235);
+  --destructive: rgb(251 44 54);
+  --success: rgb(0 122 85);
+  --secondary: rgb(243 244 246);
+  --secondary-foreground: rgb(38 38 38);
+  --input: rgb(229 231 235);
+  --ring: rgb(0 150 137);
+  --radius: 8px;
+  /* 飞书 Tab 栏（从宿主截图取色） */
+  --host-tab-bg: rgb(255 255 255);
+  --host-tab-border: rgb(212 214 213);
+  --host-tab-label: rgb(103 108 114);
+  --host-tab-active: rgb(45 87 185);
+  --host-indicator: rgb(189 189 189);
+  /* 宿主模拟键盘（iOS 浅色键盘取色） */
+  --host-keyboard-bg: rgb(209 212 217);
+  --host-keyboard-key: rgb(255 255 255);
+  --host-keyboard-fn: rgb(171 176 186);
+  --host-keyboard-label: rgb(0 0 0);
+  --host-keyboard-shadow: rgb(0 0 0 / 30%);
+  --host-keyboard-accent: rgb(0 122 255);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft Yahei",
+    sans-serif;
+  color: var(--foreground);
+  font-synthesis: none;
+  color-scheme: light;
+  /* 模板 body 的 antialiased 只用于 Agent 模式，首页保持原有字体渲染 */
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+.dark .host-preview {
+  --background: var(--color-neutral-900);
+  --foreground: var(--color-neutral-100);
+  --muted: var(--color-neutral-800);
+  --muted-foreground: var(--color-neutral-400);
+  --border: rgb(255 255 255 / 8%);
+  --host-tab-bg: var(--color-neutral-900);
+  --host-tab-border: rgb(255 255 255 / 8%);
+  --host-tab-label: var(--color-neutral-400);
+  --host-tab-active: rgb(111 149 255);
+  --host-indicator: var(--color-neutral-500);
+  --host-keyboard-bg: rgb(43 43 45);
+  --host-keyboard-key: rgb(107 107 110);
+  --host-keyboard-fn: rgb(70 70 72);
+  --host-keyboard-label: rgb(255 255 255);
+  --host-keyboard-shadow: rgb(0 0 0 / 60%);
+  --host-keyboard-accent: rgb(10 132 255);
+  color-scheme: dark;
+}
 .topbar {
   position: sticky;
   top: 0;
@@ -18,7 +76,7 @@
   align-items: center;
   gap: 5px;
 }
-.system-icons img {
+.system-icons svg {
   flex-shrink: 0;
 }
 .titlebar {
@@ -52,7 +110,7 @@
   color: var(--foreground);
 }
 /* 系统状态栏图标是深色素材，深色模式反相为浅色 */
-.dark .host-preview .system-icons img {
+.dark .host-preview .system-icons svg {
   filter: invert(1);
 }
 /* 飞书 Tab 栏：402:90 比例，底色 / 分隔线 / 文字 / 指示条走 Token，图标为透明 PNG */

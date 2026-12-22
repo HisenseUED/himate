@@ -1,6 +1,6 @@
 # HiMate · 企业 AI 工作台
 
-基于 Pangea 沉浸式模板的企业 AI 工作台前端 Demo。应用代码位于 **`apps/desktop-web/`**；仓库根目录负责治理、文档与统一命令。
+基于 hisense-common-shadcn v2.0.1 的企业 AI 工作台前端 Demo。应用代码位于 `apps/desktop-web/` 与 `apps/mobile/`；仓库根目录负责治理、文档与统一命令。
 
 ## 开始使用
 
@@ -16,12 +16,25 @@ npm run dev -- --host 127.0.0.1 --port 5173
 | 命令 | 用途 |
 | --- | --- |
 | `npm run dev` | 启动 `apps/desktop-web/` 的开发服务 |
-| `npm run gate` | 治理检查 + 应用完整质量检查与构建 |
+| `npm run gate` | 治理、基准比对、两端检查与构建 |
+| `npm run check:base` | 只读比对两端共享文件，漂移退出 1 |
+| `npm run sync:base` | 按版本锁同步共享文件，覆盖对应本地改动 |
 | `npm run check:governance` | 文档、链接、工程边界及命令路由检查 |
 | `npm run build` | 类型检查和生产构建，输出 `apps/desktop-web/dist/` |
 | `npm run preview -- --host 127.0.0.1 --port 4173` | 预览已有生产构建 |
 
 本仓库使用 npm workspaces 和唯一根 `package-lock.json`。在根目录安装依赖，不在 `apps/desktop-web/` 创建第二份 lockfile。需要直接操作应用时，也可 `cd apps/desktop-web` 后运行 `npm run dev` 或 `npm run gate`。
+
+## 基准仓库
+
+开发与单端构建使用仓内文件。根 gate 和基准命令需要一份与 [版本锁](base-version.json) 一致的只读检出。默认使用同级目录，初次准备可执行以下命令。
+
+```sh
+git clone --branch v2.0.1 --depth 1 https://github.com/HisenseUED/hisense-common-shadcn ../hisense-common-shadcn
+npm run check:base
+```
+
+自定义位置用 `HCS_BASE`，也可直接运行 `npm run check:base -- --base <路径>` 或 `npm run sync:base -- --base <路径>`。优先级为显式参数、环境变量、同级目录。根 gate 使用环境变量或默认目录。同步前先看差异，范围与升级方法见 [基准关系](skills/himate-prototype/references/base-relation.md)。
 
 ## 目录
 
@@ -30,13 +43,14 @@ HiMate/
 ├── AGENTS.md                 # 所有 Agent 的统一协作规则
 ├── CHANGELOG.md              # 已实现的变更历史
 ├── CLAUDE.md / GEMINI.md     # 共享规则的工具入口指针
+├── base-version.json         # 共享层标签与完整提交
 ├── package.json              # npm workspace 和统一命令
 ├── package-lock.json         # 唯一依赖锁
 ├── apps/                     # 按平台组织的独立应用
 │   ├── desktop-web/          # 桌面网页应用
 │   └── mobile/               # 独立移动网页应用
 ├── docs/                     # 文档、上下文、决策与验证证据
-└── scripts/governance/        # 仓库级治理检查
+└── scripts/                  # sync-base.mjs 和 governance/
 ```
 
 独立移动应用位于 `apps/mobile/`，沿用 React / TypeScript / Vite / Tailwind / Base UI。桌面窄屏适配继续在 desktop-web 内维护。根默认命令仍针对桌面，根 gate 验证双端。

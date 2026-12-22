@@ -31,7 +31,7 @@ const expertVisuals = {
 } satisfies Record<string, { icon: LucideIcon; className: string }>
 
 export type ExpertVisualKey = keyof typeof expertVisuals
-export type ProductAvatarKey = "bot" | "himate"
+export type ProductAvatarKey = "bot" | "mark"
 
 const expertVisualKeys: Record<string, ExpertVisualKey> = {
   差旅助手: "travel",
@@ -96,8 +96,8 @@ function HiMateMark({ className }: { className?: string }) {
 export function AgentAvatar({ className, expertVisualKey, productAvatar = "bot" }: { className?: string; expertVisualKey?: ExpertVisualKey; productAvatar?: ProductAvatarKey }) {
   if (expertVisualKey) return <ExpertAvatar visualKey={expertVisualKey} className={className} />
   // 与桌面一致（2026-11-11）：primary 圆底 + HiMate 标识；移动端用于左侧导航顶部
-  if (productAvatar === "bot") return <span data-slot="agent-avatar" aria-hidden="true" className={cn("grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-xs ring-1 ring-border", className)}><HiMateMark className="size-4" /></span>
+  if (productAvatar === "mark") return <span data-slot="agent-avatar" aria-hidden="true" className={cn("grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-xs ring-1 ring-border", className)}><HiMateMark className="size-4" /></span>
   // HiMate 产品头像沿用工作台首页的本地素材，尺寸由调用处 className 控制
-  if (productAvatar === "himate") return <img data-slot="agent-avatar" src={assets.imgGuideImg4} alt="" aria-hidden="true" className={cn("size-6 shrink-0 rounded-full object-cover", className)} />
+  if (productAvatar === "bot") return <img data-slot="agent-avatar" src={assets.imgGuideImg4} alt="" aria-hidden="true" className={cn("size-6 shrink-0 rounded-full object-cover", className)} />
   return null
 }

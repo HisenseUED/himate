@@ -41,7 +41,7 @@ export type AppConfig = {
 }
 
 export const appConfig = {
-  identity: { name: "HiMate", avatar: "himate" },
+  identity: { name: "HiMate", avatar: "bot" },
   navigation: [
     // 移动端抽屉：新对话 + 专家（2026-11-10 用户确认增加专家），其余能力入口不提供
     { id: "new-conversation", label: "新对话", visualKey: "newConversation" },

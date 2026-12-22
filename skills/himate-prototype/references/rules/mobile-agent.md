@@ -1,6 +1,6 @@
 # 移动：Agent 模式（新对话、对话、制品）
 
-`apps/mobile/src/` 物化了 pangea-design-ai 沉浸式模板（ADR 0008），并做了下述定制。Composer 实现在 `apps/mobile/src/components/agent-layout/mobile-composer.tsx#MobileComposer`，顶栏玻璃按钮在 `apps/mobile/src/components/agent-layout/mobile-header.tsx`。
+`apps/mobile/src/` 沿用 hisense-common-shadcn 的 mobile-starter（ADR 0016）。Composer 实现在 `apps/mobile/src/components/agent-layout/mobile-composer.tsx#MobileComposer`，顶栏玻璃按钮在 `apps/mobile/src/components/agent-layout/mobile-header.tsx`。
 
 设计来源：新对话页 Figma 5271:62234，输入框 2903:46039，对话页顶栏 2516:59109，图片上传 5271:64305。
 
@@ -29,7 +29,7 @@
 - 追问与桌面一致：命中剧本则播放该剧本，未命中生成「任务需求记录」并说明尚未执行；新一轮分阶段播放，执行中禁用输入，专家按[调度规则](shared.md#专家业务规则)解析。
 - 回复操作栏在点踩按钮右侧常驻「重新生成」，重新使用该轮原文、附件和专家上下文追加一轮，执行中或待批准时禁用。
 - 对话「更多」菜单与抽屉条目均可「删除对话」，确认弹窗与桌面相同；删除当前对话后回到新对话页。
-- 剧本：模板 6 个场景（审批确认卡、L2 调研与 HTML 报告、执行中、专家评审与图片、带附件追问、澄清表单）沿用模板原文，另有差旅报销制度（置顶）、会议纪要、项目周报、业务分析、宣传素材五个本地示例会话；周报触发词与桌面不同，以避开模板「生成周报」；数据在 `apps/mobile/src/components/agent-layout/conversation-data.ts`，初始会话列表在 `apps/mobile/src/App.tsx`。
+- 剧本：原有 6 个示例场景（审批确认卡、L2 调研与 HTML 报告、执行中、专家评审与图片、带附件追问、澄清表单）保留原文，另有差旅报销制度（置顶）、会议纪要、项目周报、业务分析、宣传素材五个本地示例会话；周报触发词与桌面不同，以避开原有示例「生成周报」；数据在 `apps/mobile/src/components/agent-layout/conversation-data.ts`，初始会话列表在 `apps/mobile/src/App.tsx`。
 
 ## Composer
 
@@ -49,4 +49,4 @@
 - Markdown 提供文件名和下载栏；Office 示例显示可滚动页面图并支持 2 倍查看，卡片下载原始格式（ADR 0014）。文件、网页和飞书标题均为 16px Medium，单行省略。
 - 助手图片和视频缩略图在消息区内两列等分，1:1 裁切，间距 8px；用户参考图 72px。媒体下载（缩略图与查看器）只作示意，提示「媒体下载为演示操作」；文件制品仍下载原件。
 - 全屏黑底查看器：顶部显示文件名，媒体等比适配，操作区在底部安全区上方。图片可缩放、拖动滚览和 90° 旋转；视频打开后由用户通过原生控件播放。
-- 主题：Agent 模式与抽屉跟随模板 `:root` / `.dark` Token，宿主控制见 [mobile-host.md](mobile-host.md#返回主题tab-栏)。
+- 主题：Agent 模式与抽屉跟随基准 `:root` / `.dark` Token，宿主控制见 [mobile-host.md](mobile-host.md#返回主题tab-栏)。

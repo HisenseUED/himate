@@ -20,8 +20,9 @@ ADR 记录长期有效的取舍，不代替短期任务日志。编号递增；�
 | [0010](0010-host-theme-control.md) | 明暗主题由宿主容器切换、飞书 Tab 栏分层（部分替代 0008） | 已接受并实施 |
 | [0011](0011-mobile-expert-directory.md) | 移动端专家列表页：复制桌面专家数据与规则、抽屉入口、召唤与安装同步 | 已接受并实施 |
 | [0012](0012-mobile-proportional-scaling.md) | 移动端以 402 为基准等比缩放（rem + 构建时 px 换算） | 已接受并实施 |
-| [0013](0013-host-simulated-keyboard.md) | 宿主预览壳模拟系统键盘（himate:keyboard / himate:key-input） | 已接受并实施 |
+| [0013](0013-host-simulated-keyboard.md) | 宿主预览壳模拟系统键盘（host:keyboard / host:key-input） | 已接受并实施 |
 | [0014](0014-mobile-artifact-preview.md) | 移动端制品的预览资源与原文件分离 | 已实施 |
 | [0015](0015-history-rewrite-before-public.md) | 改为公开前改写仓库历史 | 已实施 |
+| [0016](0016-align-hisense-common-shadcn.md) | 双端共享层同步 hisense-common-shadcn，产品规则独立维护 | 已实施 |
 
 新增决策使用 [模板](template.md)。

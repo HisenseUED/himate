@@ -13,8 +13,8 @@
 
 ## 结论
 采用方案 3：
-- 产品 → 宿主 `himate:keyboard {open}`：MobileComposer 的 textarea 聚焦 / 失焦 / 卸载时发送；同时给产品 html 加 `data-host-keyboard`，让 `--host-bottom-inset` 归零（键盘自带 Home Indicator 区）。
-- 宿主 → 产品 `himate:key-input {key}`：模拟键盘的字母、空格、退格、发送。产品插入到光标位置；发送等同 Enter。不做拼音候选与真实输入法。
+- 产品 → 宿主 `host:keyboard {open}`：MobileComposer 的 textarea 聚焦 / 失焦 / 卸载时发送；同时给产品 html 加 `data-host-keyboard`，让 `--host-bottom-inset` 归零（键盘自带 Home Indicator 区）。
+- 宿主 → 产品 `host:key-input {key}`：模拟键盘的字母、空格、退格、发送。产品插入到光标位置；发送等同 Enter。不做拼音候选与真实输入法。
 - 键盘按键在 pointerdown / mousedown 阻止默认行为，避免点击键盘时 iframe 内输入框失焦。
 - 纯网页入口（无父窗口）不发送消息、不显示键盘。
 

@@ -13,13 +13,13 @@
 
 ## 结论
 采用选项 1。协议在 `apps/mobile/src/preview/host-bridge.ts`：
-- 产品 → 宿主 `himate:back-state { canGoBack }`；宿主 → 产品 `himate:host-back`。只接受同源消息，宿主另校验来源为自己的 iframe。
+- 产品 → 宿主 `host:back-state { canGoBack }`；宿主 → 产品 `host:host-back`。只接受同源消息，宿主另校验来源为自己的 iframe。
 - 产品（AgentShell）按「图片查看器 → 产物面板 → 会话抽屉 → Agent 页回首页」逐层返回。
 - 产品没有可返回层级（首页）时，宿主保持原行为：显示「返回宿主应用」说明。
 - 纯网页入口（无父窗口）不发送消息，也没有返回按钮；真实宿主接入时需按同一语义对接宿主返回能力。
 
 ## 补充（2026-11-10）
-同一协议新增产品 → 宿主 `himate:tab-bar { visible }`：AgentShell 在首页时为 true，新对话 / 对话页为 false，宿主据此显示或隐藏飞书 Tab 栏。
+同一协议新增产品 → 宿主 `host:tab-bar { visible }`：AgentShell 在首页时为 true，新对话 / 对话页为 false，宿主据此显示或隐藏飞书 Tab 栏。
 
 ## 后果
 - 删除新对话页、对话页顶栏的「返回工作台」按钮及 `onBack` 传参链路。

@@ -229,7 +229,7 @@ function ExpertActions({ expert, installed, removable, permission, size = "sm", 
     {/* 无权限时不提供安装：先申请权限，通过后再按是否可召唤显示原有操作 */}
     {expert.canSummon && permission === "granted" ? <Tooltip>
       <TooltipTrigger render={<span className="pointer-events-auto inline-flex" tabIndex={locked ? 0 : undefined} aria-label={locked ? `${expert.name}${label}` : undefined} />}>
-        <Button variant="outline" size={showText ? size : "icon-sm"} disabled={locked} aria-label={`${label}${expert.name}`} className={canRemove ? "text-destructive-foreground hover:bg-destructive-bg hover:text-destructive-foreground" : undefined} onClick={locked ? undefined : canRemove ? onRemove : onInstall}>{canRemove ? <Trash2 /> : isInstalled ? <Check /> : <Plus />}{showText && <span>{text}</span>}</Button>
+        <Button variant={canRemove ? "destructive" : "outline"} size={showText ? size : "icon-sm"} disabled={locked} aria-label={`${label}${expert.name}`} onClick={locked ? undefined : canRemove ? onRemove : onInstall}>{canRemove ? <Trash2 /> : isInstalled ? <Check /> : <Plus />}{showText && <span>{text}</span>}</Button>
       </TooltipTrigger>
       <TooltipContent>{expert.enterpriseDefault ? "企业默认安装，不可卸载" : !isInstalled ? "安装后可自动调用" : label}</TooltipContent>
     </Tooltip> : <span />}

@@ -12,6 +12,14 @@
 
 采用 Vite 8、React 19、TypeScript、Tailwind CSS v4、shadcn / Base UI 和 lucide-react。状态由 React 内置能力管理；无后端、鉴权、业务持久化或状态管理库。精确依赖版本以 `package-lock.json` 为准。
 
+## 共享层依赖边界
+
+[ADR 0016](decisions/0016-align-hisense-common-shadcn.md) 将共享源固定到 [版本锁](../base-version.json) 中的 hisense-common-shadcn v2.0.1。根 [同步脚本](../scripts/sync-base.mjs) 校验基准仓库中的标签指向锁定的完整 SHA，并直接从该提交读取已物化的 immersive-starter 与 mobile-starter 文件。基准只参与同步与检查，运行、安装和单端构建不跨仓库解析模块。
+
+- 共享层包含会话、剧本引擎、契约、主题、排版、基础组件、hooks、工具与检查脚本。移动另有宿主、缩放和禁用 hover 的构建配置。agent-layout 按文件选择，归属与例外见 [基准关系](../skills/himate-prototype/references/base-relation.md)。
+- 两端的 panel-types.ts 从共享 PanelView 派生飞书格式和只读预览，移动再为 asset 增补可选的分页图片。下载地址、预览地址和 provider 取自共享契约。
+- 共享目录中未登记的额外文件会阻断检查，脚本不自动删除。升级前核对新增官方组件、产品覆盖和产品外壳。同步命令与路径优先级见 [README](../README.md#基准仓库)。
+
 ## 多端边界
 
 独立应用按平台放在 `apps/` 下。独立移动网页位于 `apps/mobile/`，包名 `@himate/mobile`，沿用现有前端栈。它与桌面窄屏适配分别维护，不交叉导入源码。根默认开发/构建命令仍指向桌面，根 gate 覆盖两应用。
@@ -49,7 +57,7 @@ apps/desktop-web/src/App.tsx
 | 首页分类推荐展开 / 收起 | `home-recommendations.tsx` |
 | 首页演示条目、素材引用 | `home-data.ts` |
 | 首页报表 / 应用 / 智能体 / 课程 / 资讯区块与弹窗 | `home-workspace-sections.tsx` |
-| 我的智能体标题右侧平台工具条 | `home-agent-hub.tsx`；数据 / 静态图标引用在 `home-data.ts`，阴影 Token 在 `theme.css` |
+| 我的智能体标题右侧平台工具条 | `home-agent-hub.tsx`；数据 / 静态图标引用在 `home-data.ts`，阴影 Token 在 `apps/desktop-web/src/himate-theme.css` |
 | 新增 / 修改 Mock 剧本与自然语言触发 | `conversation-data.ts`、`scenes.ts` |
 | 修改产物内容 | `panel-data.ts` |
 | 对话追加与页面内存回写 | `conversation-section.tsx`、`agent-shell.tsx` |
@@ -64,7 +72,7 @@ apps/desktop-web/src/App.tsx
 
 ## 命令与验证
 
-根 `npm run gate` 先运行 [治理检查](../scripts/governance/check.mjs)，再依次运行桌面与移动应用 gate。桌面 gate：lint → 专家规则测试 → 剧本结构 → Token → TypeScript → Vite build。根 `dev` 与 `preview` 将 `--` 后的参数传给应用脚本。
+根 `npm run gate` 先运行 [治理检查](../scripts/governance/check.mjs)，接着运行 `npm run check:base`，再依次运行桌面与移动应用 gate。桌面 gate：lint → 专家规则测试 → 剧本结构 → Token → TypeScript → Vite build。根 `dev` 与 `preview` 将 `--` 后的参数传给应用脚本。
 
 `npm run build` 输出到 `apps/desktop-web/dist/`。部署若在未来引入，必须显式指定该目录；本仓库当前没有有效部署配置，历史模板链接不属于本项目发布事实。
 
@@ -76,7 +84,7 @@ apps/desktop-web/src/App.tsx
 
 入口 `apps/mobile/src/App.tsx` 装配 Agent 壳层 `components/agent-layout/agent-shell.tsx`，并通过 `renderHome` 插槽渲染工作台首页（首页区块在 `components/home-sections.tsx`，配置与详情底部抽屉在 `components/sheet.tsx`）。`home-data.ts` 提供首页示例；静态资源映射在 `assets.ts`，下载清单在 `public/figma-home/manifest.json`。状态只在内存中保存。
 
-根 `npm run dev:mobile` 使用 5174，`npm run build:mobile` 输出 `apps/mobile/dist/`，`npm run preview:mobile` 使用 4174，`npm run gate:mobile` 执行 lint、语义颜色/素材校验、TypeScript 与构建。运行约定见 [ADR 0004](decisions/0004-independent-mobile-web.md)。
+根 `npm run dev:mobile` 使用 5174，`npm run build:mobile` 输出 `apps/mobile/dist/`，`npm run preview:mobile` 使用 4174，`npm run gate:mobile` 执行 lint、专家与宿主测试、剧本、语义颜色和素材校验、TypeScript 与构建。运行约定见 [ADR 0004](decisions/0004-independent-mobile-web.md)。
 
 ## 专家目录与召唤
 
@@ -86,7 +94,7 @@ AgentShell持有页面选择、scheduledExpertIds（默认企业hr / travel，�
 
 `npm run test:experts --workspace @himate/desktop-web`使用Node自带测试运行器和类型剥离，无新增测试依赖，根gate已纳入。
 
-专家目录当前不含收藏功能；“已安装”对应内部scheduledExpertIds自动调度名单。卡片与详情共用ExpertActions，当前为底部左右分置独立Button，左安装状态 / 删除，右召唤 / 进入及对应右侧图标。已物化的标准base-nova `components/ui/button-group.tsx`保留为基础组件，目前此处不再使用，不增加依赖。市场与我的专家中已安装按钮禁用；删除安装仅在已安装Tab提供。
+专家目录当前不含收藏功能；“已安装”对应内部scheduledExpertIds自动调度名单。卡片与详情共用ExpertActions，当前为底部左右分置独立Button，左安装状态 / 卸载，右召唤 / 进入及对应右侧图标。已物化的标准base-nova `components/ui/button-group.tsx`保留为基础组件，目前此处不再使用，不增加依赖。市场与我的专家中已安装按钮禁用；卸载仅在已安装Tab提供。
 
 使用权限：Expert 的可选 `hasPermission: false` 表示无权限（示例 business / research / design）；AgentShell 持有 `permissionStatus`（pending / granted），通过 `permissionOf` 与 `onRequestPermission` 传给 ExpertPage，提交申请后用定时器模拟约 8 秒审批通过，刷新即重置。安装与召唤入口在壳层再次校验权限。
 
@@ -94,13 +102,13 @@ AgentShell持有页面选择、scheduledExpertIds（默认企业hr / travel，�
 
 ## 移动宿主预览边界
 
-`apps/mobile/src/main.tsx` 根据 `preview=web` 选择产品App或默认HostPreviewLayout。`src/preview/host-preview-layout.tsx` 与 `host-preview.css` 管理系统状态栏、工作台导航、飞书Tab栏和宿主说明；通过同源iframe加载纯网页入口，不与产品共享状态。App.tsx只管理HiMate首页、对话、输入与产物弹窗。产品页面不设返回按钮；宿主 header 返回按钮通过 `src/preview/host-bridge.ts` 的同源 postMessage 通知产品逐层返回，产品无可返回层级时宿主显示说明，见 [ADR 0009](decisions/0009-host-back-navigation.md)。底部 Tab 栏显隐由产品经 `himate:tab-bar` 告知宿主（仅首页显示）。明暗主题由宿主 header 切换，经同一协议的 `himate:theme` 下发给产品，宿主内抽屉不再显示切换；飞书 Tab 栏为 Token + `public/host-tabs/` 图标分层，见 [ADR 0010](decisions/0010-host-theme-control.md)。详见 [ADR 0007](decisions/0007-mobile-host-preview-container.md)。Composer 聚焦时产品发 `himate:keyboard`，宿主在网格底部弹出 `host-keyboard.tsx` 模拟键盘（iframe 随之缩短），按键经 `himate:key-input` 回传产品，见 [ADR 0013](decisions/0013-host-simulated-keyboard.md)。
+`apps/mobile/src/main.tsx` 根据 `preview=web` 选择产品App或默认HostPreviewLayout。`src/preview/host-preview-layout.tsx` 与 `host-preview.css` 管理系统状态栏、工作台导航、飞书Tab栏和宿主说明；通过同源iframe加载纯网页入口，不与产品共享状态。App.tsx只管理HiMate首页、对话、输入与产物弹窗。产品页面不设返回按钮；宿主 header 返回按钮通过 `src/preview/host-bridge.ts` 的同源 postMessage 通知产品逐层返回，产品无可返回层级时宿主显示说明，见 [ADR 0009](decisions/0009-host-back-navigation.md)。底部 Tab 栏显隐由产品经 `host:tab-bar` 告知宿主（仅首页显示）。明暗主题由宿主 header 切换，经同一协议的 `host:theme` 下发给产品，宿主内抽屉不再显示切换；飞书 Tab 栏为 Token + `public/host-tabs/` 图标分层，见 [ADR 0010](decisions/0010-host-theme-control.md)。详见 [ADR 0007](decisions/0007-mobile-host-preview-container.md)。Composer 聚焦时产品发 `host:keyboard`，宿主在网格底部弹出 `host-keyboard.tsx` 模拟键盘（iframe 随之缩短），按键经 `host:key-input` 回传产品，见 [ADR 0013](decisions/0013-host-simulated-keyboard.md)。
 
 专家能力以canSummon统一约束：expert-data.ts导出summonableExperts供app-config和Composer专家视觉映射使用；桌面Composer专家菜单由AgentShell按installedExpertIds覆盖config.composerExpertOptions，只列已安装专家，并经ChatWorkspace → 首页 / 对话页 → ConversationSection把onBrowseExperts传给Composer，用于“查看更多专家”打开目录。安装规范化、计额和自动匹配过滤不可召唤专家，安装函数额外返回unsupported；界面无安装入口不替代领域校验。初始5位均支持召唤。
 
 ## 移动端 Agent 模式
 
-`apps/mobile/src/` 物化了 pangea-design-ai 沉浸式模板：`agent-ui/`（对话运行时、剧本引擎、主题）、`components/agent-layout/`、`components/ui/`（模板 Base UI 基础件，覆盖原 Button/Input 本地副本，内容一致）、`hooks/`。不从 desktop-web 导入。
+移动端基于 mobile-starter，工作台首页、专家调度、推荐和制品都由本端装配，不从 desktop-web 导入。
 
 ```text
 App.tsx → AgentShell（会话列表、共用抽屉、深浅色、产物生命周期、homeVisible）
@@ -123,8 +131,8 @@ App.tsx → AgentShell（会话列表、共用抽屉、深浅色、产物生命�
 | 移动端顶栏玻璃按钮 / 胶囊 | `mobile-header.tsx`（新对话页、对话页共用） |
 | 移动端 Composer（新对话页与对话页共用） | `mobile-composer.tsx`；接入在 `new-conversation-page.tsx`、`conversation-section.tsx`。模板 `composer.tsx` 只保留类型与 PC 实现，移动端不渲染 |
 
-主题：`index.css` 引入 `agent-ui/immersive/theme.css`（Token 写在 `:root` / `.dark`），首页与宿主壳在 `.mobile-app` / `.host-preview` 上重新声明浅色 Token。移动 gate：lint → `check:scripts`（模板剧本校验）→ `check:tokens` → TypeScript + 构建。边界见 [ADR 0008](decisions/0008-mobile-agent-mode-template.md)。
+移动端 index.css 引入 src/theme.css 和它引用的 src/typeset.css。工作台首页在 .mobile-app 上固定浅色，宿主样式在 src/preview/host-preview.css 中随主题切换。移动端沿用业务入口中的 hover 关闭变体，构建配置同时禁用普通 hover 选择器。宿主消息与同源限制由 test:host 验证。移动 check:tokens 先运行基准检查，再检查产品语义颜色与本地素材清单。
 
-移动制品类型由 `agent-ui/immersive/contracts.ts` 统一定义，`panel-types.ts` 提供单面板切换时的制品标识。Office 预览和源文件使用独立地址，系统链接的历史保留在各自容器内。面板和媒体的打开、关闭及切换会话清理由 AgentShell 管理。见 [ADR 0014](decisions/0014-mobile-artifact-preview.md)。
+移动制品基础类型由 `agent-ui/immersive/contracts.ts` 定义，`panel-types.ts` 提供单面板切换时的制品标识。Office 预览和源文件使用独立地址，系统链接的历史保留在各自容器内。面板和媒体的打开、关闭及切换会话清理由 AgentShell 管理。见 [ADR 0014](decisions/0014-mobile-artifact-preview.md)。
 
-尺寸缩放：产品页面以 402px 为基准等比缩放。`vite.config.ts` 内联 PostCSS 插件在构建 / 开发时把 CSS 声明中的 px 换成 rem（≤1px 与媒体查询除外），`main.tsx` 只在 `preview=web` 时给 html 加 `design-scale`（根字号 min(100vw,480px)/402×16），行内样式尺寸经 `src/lib/design-scale.ts` 的 `rem()` 输出。未新增依赖，见 [ADR 0012](decisions/0012-mobile-proportional-scaling.md)。
+尺寸缩放：产品页面以 402px 为基准等比缩放。`vite.config.ts` 内联 PostCSS 插件在构建 / 开发时把 CSS 声明中的 px 换成 rem（≤1px 与媒体查询除外），`main.tsx` 在产品和宿主两侧给 html 加 `design-scale`（根字号 100vw/402×16，超过 480px 回到 16px），行内样式尺寸经 `src/lib/design-scale.ts` 的 `rem()` 输出。未新增依赖，见 [ADR 0012](decisions/0012-mobile-proportional-scaling.md)。

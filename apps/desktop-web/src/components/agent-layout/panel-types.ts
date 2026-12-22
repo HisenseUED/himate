@@ -1,10 +1,6 @@
-export type SearchResult = {
-  id: string
-  title: string
-  description: string
-  url: string
-  source: string
-}
+import type { ImageView, PanelView as BasePanelView, VideoView } from "@/agent-ui/immersive/contracts"
+
+export type { ImageView, SearchResult, VideoView } from "@/agent-ui/immersive/contracts"
 
 export type FeishuFormat = "document" | "spreadsheet" | "bitable" | "presentation" | "other"
 
@@ -12,50 +8,14 @@ export type FeishuOfficePreview =
   | { type: "grid"; sheetName: string; columns: string[]; rows: string[][] }
   | { type: "slides"; slides: { title: string; points: string[] }[] }
 
-/** 独立面板的一个容器视图 */
+/** 基准负责路由、provider 和文件地址，产品只补充本地预览数据。 */
 export type PanelView =
-  | {
-      type: "search-results"
-      title: string
-      query: string
-      results: SearchResult[]
-    }
-  | {
-      type: "browser"
-      title: string
-      url: string
-      provider?: "feishu"
+  | Extract<BasePanelView, { type: "search-results" }>
+  | (Extract<BasePanelView, { type: "browser" }> & {
       feishuFormat?: FeishuFormat
       officePreview?: FeishuOfficePreview
-      description?: string
-      source?: string
-    }
-  | {
-      type: "file-preview"
-      title: string
-      fileName: string
-      content: string
-      asset?: { download: string; preview: string }
-      fileType?: string
-    }
-
-/** 图片不进独立面板，改为蒙层图片查看器 */
-export type ImageView = {
-  type: "image"
-  title: string
-  fileName: string
-  src: string
-  alt?: string
-  fileType?: string
-}
-
-export type VideoView = {
-  type: "video"
-  title: string
-  fileName: string
-  src: string
-  poster: string
-}
+    })
+  | Extract<BasePanelView, { type: "file-preview" }>
 
 export type MediaView = ImageView | VideoView
 

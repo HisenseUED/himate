@@ -39,7 +39,7 @@
 | 专家示例数据（长介绍） | `expert-data.ts` | `expert-data.ts` | 已对齐 | 两端数据一致（移动仅多头注释） | a7f77e4 / 97834ac |
 | 专家推荐 Banner | `expert-recommendation-banner.tsx` | `expert-recommendation-banner.tsx` | 有意不同 | 两条活动文案与顺序已同步，分端配图。移动无翻页按钮，高 160px（ADR 0011）；人事深色配图与文字／分页配色已同步，差旅与经营分析保留浅色配色 | 6250794 / ea3d118 |
 | 专家召唤与首轮调度 | `agent-shell.tsx`、`new-conversation-page.tsx` | `agent-shell.tsx`、`expert-context.ts` | 已对齐 | 追问轮次见上「追问回复」 | 282464b / 282464b |
-| 剧本：模板 6 个场景 | 无 | `conversation-data.ts` | 有意不同 | 移动沿用模板原文（ADR 0008） | — / 0384d9c |
-| 剧本：HiMate 业务场景 | `conversation-data.ts`（制度、会议、周报、经营、宣传素材） | `conversation-data.ts`（同上） | 已对齐 | 两端五个业务场景；周报触发词不同属有意不同（移动避开模板「生成周报」） | a7f77e4 / 97834ac |
-| 宿主预览 | 无 | `apps/mobile/src/preview/host-preview-layout.tsx` | 不适用 | 移动专有 | — / 3071258 |
+| 剧本：原有 6 个示例场景 | 无 | `conversation-data.ts` | 有意不同 | 移动保留原有示例（ADR 0008） | — / 0384d9c |
+| 剧本：HiMate 业务场景 | `conversation-data.ts`（制度、会议、周报、经营、宣传素材） | `conversation-data.ts`（同上） | 已对齐 | 两端五个业务场景；周报触发词不同属有意不同（移动避开原有示例「生成周报」） | a7f77e4 / 97834ac |
+| 宿主预览 | 无 | `apps/mobile/src/preview/host-preview-layout.tsx` | 不适用 | 移动专有，消息沿用基准 host:，保留产品布局 | — / 工作区待提交 |
 | 402px 等比缩放 | 无 | `apps/mobile/src/lib/design-scale.ts` | 不适用 | 移动专有（ADR 0012） | — / 3071258 |

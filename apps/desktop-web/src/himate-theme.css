@@ -1,0 +1,12 @@
+/* 首页区块和智能体平台。专家轮播用基准 .theme-light 保持浅色底图上的文字配色。 */
+@theme inline {
+  --shadow-platform-toolbar: 0 1px 10px --alpha(var(--color-black) / 6%);
+  --shadow-home-card-hover: 0 8px 28px -4px --alpha(var(--foreground) / 10%), 0 2px 8px -2px --alpha(var(--foreground) / 4%);
+  --shadow-agent-platform: inset 0 1px 24px var(--background);
+  --shadow-agent-list: 0 2px 8px --alpha(var(--info) / 15%);
+}
+
+/* 轮播的浅色作用域需要重新计算文字颜色，避免继承深色页面的前景色。 */
+.theme-light {
+  color: var(--foreground);
+}

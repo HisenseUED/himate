@@ -371,7 +371,6 @@ export const expertMarketImage: ImageView = {
   src: "/generated-banners/expert-business.webp",
   alt: "以薄荷绿玻璃质感绘制的经营趋势与柱状图",
   fileType: "WebP",
-  demoDownload: true,
 }
 
 export const expertMarketVideo: VideoView = {

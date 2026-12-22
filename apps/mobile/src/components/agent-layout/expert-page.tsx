@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type TouchEvent } from "react"
 import { Tabs } from "@base-ui/react/tabs"
 import { Check, ChevronRight, CircleCheckBig, Info, KeyRound, MessageCircle, Plus, Search, Store, Trash2, UserRound, UsersRound, X, type LucideIcon } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { toast } from "sonner"
@@ -249,7 +250,7 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
 
       {/* 详情：底部面板，内容与桌面详情弹窗一致；安装 / 卸载只在这里操作 */}
       <Sheet open={Boolean(detail)} onOpenChange={(open) => { if (!open) setDetail(null) }}>
-        <SheetContent side="bottom" showCloseButton={false} overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-none" className="gap-0 rounded-t-3xl data-[side=bottom]:h-[80dvh] border-t-0 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" showCloseButton={false} data-himate-picker="" className="gap-0 rounded-t-3xl data-[side=bottom]:h-[80dvh] border-t-0 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
           {/* 统一高度 80dvh，不随内容长短变化：内容区独立滚动，操作按钮固定在底部 */}
           {detail && (
             <>
@@ -283,7 +284,7 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
 
       {/* 申请权限：底部抽屉（2026-11-12 由居中对话框改为抽屉），打开即聚焦申请理由并调起键盘；理由必填，空时提交禁用 */}
       <Sheet open={Boolean(requesting)} onOpenChange={(open) => { if (!open) setRequesting(null) }}>
-        <SheetContent side="bottom" showCloseButton={false} initialFocus={reasonRef} overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-none" className="gap-0 rounded-t-3xl border-t-0 px-5 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <SheetContent side="bottom" showCloseButton={false} initialFocus={reasonRef} data-himate-picker="" className="gap-0 rounded-t-3xl border-t-0 px-5 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-3">
             <SheetTitle className="min-w-0 flex-1 truncate text-lg leading-7 font-semibold">申请使用「{requesting?.name}」</SheetTitle>
             <button type="button" aria-label="关闭" className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full" onClick={() => setRequesting(null)}><X className="size-5" /></button>
@@ -304,7 +305,7 @@ export function ExpertPage({ scheduledIds, permissionOf, onRequestPermission, is
           </DialogHeader>
           <DialogFooter className="m-0 flex-row gap-3 border-0 bg-transparent p-0">
             <DialogClose render={<button type="button" className="h-12 flex-1 rounded-full border text-base font-medium" />}>取消</DialogClose>
-            <button type="button" className="h-12 flex-1 rounded-full bg-destructive text-base font-medium text-primary-foreground" onClick={confirmUninstall}>卸载</button>
+            <Button variant="destructive" className="h-12 flex-1 rounded-full text-base" onClick={confirmUninstall}>卸载</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -348,9 +349,9 @@ function DetailActions({ expert, installed, removable, permission, onInstall, on
     <div role="group" aria-label={`${expert.name}操作`} className="flex shrink-0 gap-3 px-5 pt-4">
       {/* 无权限时不提供安装：先申请权限，通过后再按是否可召唤显示原有操作 */}
       {expert.canSummon && permission === "granted" && (
-        <button type="button" disabled={locked} aria-label={`${label}${expert.name}`} onClick={locked ? undefined : canRemove ? onRemove : onInstall} className={cn("flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border text-base font-medium disabled:opacity-50 [&_svg]:size-5", canRemove && "text-destructive-foreground")}>
+        <Button variant={canRemove ? "destructive" : "outline"} disabled={locked} aria-label={`${label}${expert.name}`} onClick={locked ? undefined : canRemove ? onRemove : onInstall} className={cn("h-12 flex-1 gap-1.5 rounded-full px-0 text-base [&_svg]:size-5", !canRemove && "border-border bg-transparent dark:border-border dark:bg-transparent")}>
           {canRemove ? <Trash2 /> : isInstalled ? <Check /> : <Plus />}{label}
-        </button>
+        </Button>
       )}
       {permission === "none" ? (
         <button type="button" aria-label={`申请权限${expert.name}`} onClick={onRequest} className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-full border bg-background text-base font-medium text-foreground [&_svg]:size-5">申请权限<KeyRound aria-hidden="true" /></button>

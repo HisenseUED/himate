@@ -42,7 +42,7 @@ skills/himate-prototype/
 │   ├── patterns.md          # 参照实现表：每类改动 × 桌面/移动各一份
 │   ├── do-not-restore.md    # 撤回方向及现状
 │   ├── parity.md            # 双端同步台账
-│   ├── pangea-relation.md   # 调用时机、冲突顺序、产品例外、模板来源说明
+│   ├── base-relation.md   # 调用时机、冲突顺序、产品例外、模板来源说明
 │   └── verification.md      # 必看宽度、必走链路、截图用法、真机边界
 └── scripts/
     ├── check-context.mjs

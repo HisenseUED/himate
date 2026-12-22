@@ -12,6 +12,7 @@ if (args.length && (args.length !== 2 || args[0] !== '--root')) {
 const root = args.length ? resolve(args[1]) : defaultRoot
 const issues = []
 const required = [
+  'base-version.json', 'scripts/sync-base.mjs', 'skills/himate-prototype/references/base-relation.md',
   'AGENTS.md', 'README.md', 'CHANGELOG.md', 'CLAUDE.md', 'GEMINI.md',
   '.github/copilot-instructions.md', 'package.json', 'package-lock.json',
   'docs/README.md', 'docs/ARCHITECTURE.md', 'docs/DESIGN.md',
@@ -47,7 +48,7 @@ if (mobile?.name !== '@himate/mobile' || mobile?.private !== true) fail('移动�
 for (const command of ['dev','build','gate','preview']) {
   if (!repo?.scripts?.[`${command}:mobile`]?.includes(`npm run ${command} --workspace @himate/mobile`)) fail(`缺少移动端 ${command} 转发。`)
 }
-for (const command of ['lint','check:tokens','build']) {
+for (const command of ['lint','test:experts','test:host','check:scripts','check:tokens','build']) {
   if (!mobile?.scripts?.gate?.includes(`npm run ${command}`)) fail(`移动端 gate 未覆盖 ${command}。`)
 }
 if (lock?.packages?.['apps/mobile']?.name !== '@himate/mobile') fail('移动端 workspace 未进入根 lockfile。')
@@ -60,14 +61,15 @@ if (repo) {
     if (!repo.scripts?.[command]?.includes(`npm run ${command} --workspace @himate/desktop-web`)) fail(`根 ${command} 未转发至 @himate/desktop-web。`)
   }
   if (repo.scripts?.['check:governance'] !== 'node scripts/governance/check.mjs') fail('根 check:governance 入口不一致。')
-  if (repo.scripts?.gate !== 'npm run check:governance && npm run gate --workspace @himate/desktop-web && npm run gate:mobile') fail('根 gate 必须先验证治理，再运行桌面网页及移动端 gate。')
+  if (repo.scripts?.['sync:base'] !== 'node scripts/sync-base.mjs' || repo.scripts?.['check:base'] !== 'node scripts/sync-base.mjs --check') fail('基准同步或只读检查入口不一致。')
+  if (repo.scripts?.gate !== 'npm run check:governance && npm run check:base && npm run gate --workspace @himate/desktop-web && npm run gate:mobile') fail('根 gate 必须先验证治理与基准同步，再运行桌面网页及移动端 gate。')
 }
 if (app) {
   if (app.name !== '@himate/desktop-web' || app.private !== true) fail('应用包必须为 private @himate/desktop-web。')
   for (const command of ['dev', 'build', 'lint', 'gate', 'check:scripts', 'check:tokens']) {
     if (!app.scripts?.[command]) fail(`应用缺少 ${command} 脚本。`)
   }
-  for (const command of ['lint', 'check:scripts', 'check:tokens', 'build']) {
+  for (const command of ['lint', 'test:experts', 'check:scripts', 'check:tokens', 'build']) {
     if (!app.scripts?.gate?.includes(`npm run ${command}`)) fail(`桌面网页 gate 未覆盖 ${command}。`)
   }
 }

@@ -2,7 +2,7 @@
 
 实现在 `apps/mobile/src/App.tsx`、`apps/mobile/src/components/home-sections.tsx`、`apps/mobile/src/components/sheet.tsx`，数据在 `apps/mobile/src/home-data.ts`，样式在 `apps/mobile/src/index.css`。不复用桌面响应式壳层。
 
-设计来源：首页主体 Figma 3264:36630；顶部与固定输入 1931:24400，输入胶囊按 1958:31374 校对；一卡通插图 3264:36534。尺寸基准与缩放见 [mobile-host.md](mobile-host.md#尺寸基准与缩放)。
+设计来源：首页主体 Figma 3264:36630；顶部与固定输入 1931:24400，输入胶囊按 1958:31374 校对；一卡通插图 3264:36534。尺寸基准与缩放见 [mobile-host.md](mobile-host.md)。
 
 ## 布局
 

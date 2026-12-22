@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react"
+import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { IconButton } from "./icon-button"
@@ -70,8 +70,8 @@ export function FeedbackActions({ onFeedback }: { onFeedback?: (feedback: { reas
       <ThumbsDown className={cn(disliked && "fill-primary text-primary")} />
     </MessageActionButton>
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-      <DialogContent className="w-90 gap-4 rounded-2xl bg-card p-5 shadow-xl sm:max-w-90">
-        <DialogHeader className="gap-1">
+      <DialogContent showCloseButton={false} className="w-90 gap-4 rounded-2xl bg-card p-5 shadow-xl sm:max-w-90">
+        <DialogHeader className="gap-1 pr-11">
           <DialogTitle className="text-base font-semibold">请选择不满意的原因</DialogTitle>
           <DialogDescription className="sr-only">选择一个或多个原因，也可以在下方补充说明</DialogDescription>
         </DialogHeader>
@@ -101,7 +101,7 @@ export function FeedbackActions({ onFeedback }: { onFeedback?: (feedback: { reas
         <DialogFooter className="m-0 flex-row border-0 bg-transparent p-0">
           <Button type="button" className="h-10 w-full" disabled={selectedReasons.length === 0 && !note.trim()} onClick={submitFeedback}>提交反馈</Button>
         </DialogFooter>
-        {/* 关闭按钮沿用 DialogContent 默认右上角 X，与设计稿一致 */}
+        <DialogClose render={<Button variant="ghost" size="icon" aria-label="关闭反馈" className="absolute top-2 right-2 size-11"><X /></Button>} />
       </DialogContent>
     </Dialog>
   </>

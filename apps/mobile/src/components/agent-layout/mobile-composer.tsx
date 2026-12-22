@@ -360,7 +360,7 @@ export function MobileComposer({ experts, draft, onDraftChange, selectedExpert, 
       {/* 添加面板：上传方式（Figma 5271:63584）+「专家」入口；二级为专家列表（参考用户截图） */}
       <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
         {/* 关闭后焦点只在打开前已聚焦输入框时还给输入框，其余情况不聚焦，避免凭空调起键盘 */}
-        <SheetContent side="bottom" showCloseButton={false} finalFocus={() => (keyboardBeforePicker.current && !voice ? textareaRef.current : false)} overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-none" className={cn("gap-0 rounded-t-3xl border-t-0 pb-[max(24px,env(safe-area-inset-bottom))]", pickerView === "experts" ? "bg-background-mobile px-4 pt-3 data-[side=bottom]:h-[80dvh]" : "px-4 pt-4")}>
+        <SheetContent side="bottom" showCloseButton={false} finalFocus={() => (keyboardBeforePicker.current && !voice ? textareaRef.current : false)} data-himate-picker="" className={cn("gap-0 rounded-t-3xl border-t-0 pb-[max(24px,env(safe-area-inset-bottom))]", pickerView === "experts" ? "bg-background-mobile px-4 pt-3 data-[side=bottom]:h-[80dvh]" : "px-4 pt-4")}>
           {pickerView === "add" ? (
             <>
               <SheetTitle className="sr-only">添加</SheetTitle>

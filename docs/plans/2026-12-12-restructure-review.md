@@ -2,7 +2,7 @@
 
 - 日期：2026-12-12（Asia/Shanghai）
 - 对应方案：[himate-prototype skill 方案](2026-12-12-himate-prototype-skill.md) 第 8 节第 3 步
-- 本轮只改文档与 skill，未改应用代码。确认后删除 rules / patterns / pangea-relation 中的「候选」「待裁决」标注。
+- 本轮只改文档与 skill，未改应用代码。确认后删除 rules / patterns / base-relation 中的「候选」「待裁决」标注。
 
 ## 1. 需要你裁决的事项
 
@@ -31,7 +31,7 @@
 ## 2. 需要你确认的候选
 
 - [参照实现表](../../skills/himate-prototype/references/patterns.md)：14 类，两端各指定一份，标出不要照抄之处。
-- [产品例外](../../skills/himate-prototype/references/pangea-relation.md)：8 条偏离 Pangea 模板的决定。
+- [产品例外](../../skills/himate-prototype/references/base-relation.md)：8 条偏离 Pangea 模板的决定。
 - [已撤回方向](../../skills/himate-prototype/references/do-not-restore.md)：按两端 / 桌面 / 移动分组。以下几项证据不足，未收录：制品 Tab 由 144–256px 改为固定 238px、收起导航按钮由 28px 圆形改为 36px 圆角、移动视频是否曾自动播放、移动 Office 不用 PDF iframe（方案选择而非撤回）。
 
 ## 3. 已按「以代码为准」处理的冲突

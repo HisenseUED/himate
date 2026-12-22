@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement, type ReactNode } from "react"
 
 /**
- * HiMate 移动端：触屏界面不显示 Tooltip（用户 2026-11-08 确认）。
+ * 移动端：触屏界面不显示 Tooltip（用户 2026-11-08 确认）。
  * 保留与 shadcn / Base UI Tooltip 相同的导出与用法，避免改动模板调用处：
  * - Tooltip / TooltipProvider 只渲染子节点；
  * - TooltipTrigger 直接渲染 render 元素（或 children）；

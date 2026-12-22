@@ -1,14 +1,4 @@
-/*
- * Agent 模式（新对话、对话、会话抽屉、产物查看）使用 pangea-design-ai 沉浸式模板的主题 Token，
- * 由 theme.css 写在 :root 与 .dark 上，支持深色。
- * 工作台首页与宿主预览壳只做浅色：在 .mobile-app / .host-preview 上重新声明首页 Token，
- * 所以即使 <html> 带 .dark，首页也保持原有浅色视觉。
- */
-@import "./agent-ui/immersive/theme.css";
-/*
- * 移动端不使用鼠标悬停样式（用户 2026-11-08 确认）：把 Tailwind 的 hover 变体改为永不匹配，
- * hover: / group-hover: / peer-hover: 等写法全部失效；按下、焦点、选中等状态不受影响。
- */
+@import "./theme.css";
 @custom-variant hover (&:not(*));
 @layer base {
   * {
@@ -50,7 +40,14 @@
     @apply min-h-dvh;
   }
 }
-/* 模板引用但未定义的横滑容器工具类：保留滚动、隐藏滚动条 */
+/* 移动端对话的跟进建议与正文同字号。 */
+[aria-label="后续建议"] button {
+  @apply min-h-10 text-[15px] leading-6 text-muted-foreground;
+}
+[aria-label="后续建议"] button > svg {
+  @apply size-[18px];
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -62,6 +59,8 @@
 }
 :root {
   --mobile-design-width: 402px;
+  --mobile-glass-shadow: var(--floating-shadow);
+  --mobile-glass-drop-shadow: 0 2px 6px rgb(0 0 0 / 10%);
   --agent-tint: linear-gradient(
     115deg,
     rgb(118 205 196 / 30%),
@@ -69,12 +68,12 @@
   );
   --card-header-shadow: 0 2px 12px rgb(0 0 0 / 10%);
   --life-shadow: 0 2px 12px rgb(0 0 0 / 6%);
-  --agent-underline: #00d5be;
+  --agent-underline: rgb(0 213 190);
   --platform-glass: rgb(255 255 255 / 30%);
   --platform-inset: inset 2px 2px 32px var(--background);
   --hub-inset: inset 0 12px 64px rgb(17 136 172 / 15%);
-  --page: #fafafa;
-  --success-bg: #eaf9f3;
+  --page: rgb(250 250 250);
+  --success-bg: rgb(234 249 243);
   --overlay: rgb(0 0 0 / 30%);
   --shadow: 0 2px 12px rgb(0 0 0 / 4%);
   --floating-shadow: 0 4px 16px rgb(0 0 0 / 10%);
@@ -83,43 +82,29 @@
   --composer-glass: rgb(255 255 255 / 65%);
   --glass-border: rgb(255 255 255 / 80%);
   --banner-shade: linear-gradient(transparent, rgb(0 0 0 / 80%));
-  --balance-gradient: linear-gradient(115deg, #bfcee6, #e0e9f5);
+  --balance-gradient: linear-gradient(115deg, rgb(191 206 230), rgb(224 233 245));
   --body-glow: radial-gradient(
     ellipse at top left,
     rgb(36 110 184 / 13%),
     transparent 400px
   );
 }
-/* 首页与宿主壳的浅色 Token；secondary / input / ring 沿用首页原有映射 */
-.mobile-app,
-.host-preview {
-  --background: #fff;
-  --foreground: #262626;
-  --muted: #f3f4f6;
-  --muted-foreground: #737373;
-  --primary: #009689;
-  --primary-foreground: #fff;
-  --border: #e5e7eb;
-  --destructive: #fb2c36;
-  --success: #007a55;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #262626;
-  --input: #e5e7eb;
-  --ring: #009689;
+/* 首页在深色模式下仍用浅色。 */
+.mobile-app {
+  --background: rgb(255 255 255);
+  --foreground: rgb(38 38 38);
+  --muted: rgb(243 244 246);
+  --muted-foreground: rgb(115 115 115);
+  --primary: rgb(0 150 137);
+  --primary-foreground: var(--background);
+  --border: rgb(229 231 235);
+  --destructive: rgb(251 44 54);
+  --success: rgb(0 122 85);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary);
   --radius: 8px;
-  /* 飞书 Tab 栏（从宿主截图取色） */
-  --host-tab-bg: #fff;
-  --host-tab-border: #d4d6d5;
-  --host-tab-label: #676c72;
-  --host-tab-active: #2d57b9;
-  --host-indicator: #bdbdbd;
-  /* 宿主模拟键盘（iOS 浅色键盘取色） */
-  --host-keyboard-bg: #d1d4d9;
-  --host-keyboard-key: #fff;
-  --host-keyboard-fn: #abb0ba;
-  --host-keyboard-label: #000;
-  --host-keyboard-shadow: rgb(0 0 0 / 30%);
-  --host-keyboard-accent: #007aff;
   font-family:
     -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft Yahei",
     sans-serif;
@@ -130,25 +115,13 @@
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
 }
-/* 宿主容器跟随宿主 header 的明暗切换；首页（iframe 内 .mobile-app）仍固定浅色 */
-.dark .host-preview {
-  --background: var(--color-neutral-900);
-  --foreground: var(--color-neutral-100);
-  --muted: var(--color-neutral-800);
-  --muted-foreground: var(--color-neutral-400);
-  --border: rgb(255 255 255 / 8%);
-  --host-tab-bg: var(--color-neutral-900);
-  --host-tab-border: rgb(255 255 255 / 8%);
-  --host-tab-label: var(--color-neutral-400);
-  --host-tab-active: #6f95ff;
-  --host-indicator: var(--color-neutral-500);
-  --host-keyboard-bg: #2b2b2d;
-  --host-keyboard-key: #6b6b6e;
-  --host-keyboard-fn: #464648;
-  --host-keyboard-label: #fff;
-  --host-keyboard-shadow: rgb(0 0 0 / 60%);
-  --host-keyboard-accent: #0a84ff;
-  color-scheme: dark;
+/* 宿主保留飞书状态栏本地图片。 */
+.host-preview .system-icons img { flex-shrink: 0; }
+.dark .host-preview .system-icons img { filter: invert(1); }
+
+/* 只调整专家和输入面板的遮罩，侧栏抽屉沿用默认样式。 */
+[data-slot="sheet-overlay"]:has(~ [data-himate-picker]) {
+  @apply bg-black/50 backdrop-blur-none;
 }
 .mobile-app button,
 .host-preview button {

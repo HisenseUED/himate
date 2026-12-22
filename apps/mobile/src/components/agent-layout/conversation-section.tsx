@@ -91,6 +91,7 @@ export function ConversationSection({
 
   return (
     <ConversationSurface
+      scrollButtonTitle={false}
       scrollKey={`${currentScene.id}-${playbackScene.turns.at(-1)?.execution.status}`}
       // 移动端设计稿隐藏「以上内容由AI生成」
       disclaimer={false}

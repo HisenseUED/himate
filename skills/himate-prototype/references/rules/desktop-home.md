@@ -41,7 +41,7 @@
 - Composer 下方 32px 显示五个圆角分类，默认不选中、不展示指令。分类单行，桌面高 36px、窄屏 44px；按容器和按钮实际宽度测量，保留 8px 间隔并预留「更多」，右侧溢出的分类收进 Base UI 下拉菜单，宽度恢复时移回。隐藏分类被选中时「更多」显示选中样式，菜单内标注已选。测量副本 inert 且 aria-hidden。
 - 单击分类展开列表；再次点击当前分类收起；切换分类只显示新分类。选中分类为 foreground 深灰底 + background 白色图文，悬停与展开保持该配色，悬停或键盘聚焦时图标换为 X。按钮提供 aria-pressed、aria-expanded、aria-controls；收起的列表从 DOM 移除。
 - 展开 / 切换时列表从上方 8px 归位并淡入，200ms ease-out，只动 transform 与 opacity；减弱动效时禁用，收起即时卸载。
-- 列表复用模板 `RecommendationList`：距分类 20px、14/20px 常规字重、水平内边距 12px、垂直 8px、圆角 10px、右侧左上箭头；悬停 / 聚焦为 accent 底色，箭头位置不动。桌面行高 36px，窄屏至少 44px 且长文案换行。条目可带 label（Medium 标签 + 竖分隔线 + muted 描述）。
+- 列表复用基准 `RecommendationList`：距分类 20px、14/20px 常规字重、水平内边距 12px、垂直 8px、圆角 10px、右侧左上箭头；悬停 / 聚焦为 accent 底色，箭头沿用基准 up-left 左移。桌面行高 36px，窄屏至少 44px 且长文案换行。条目可带 label（Medium 标签 + 竖分隔线 + muted 描述）。
 - 点击指令通过 prepareTask 只预填并聚焦 Composer，不发送；草稿写入后光标折叠到末尾，重复选择同一条仍重新定位，手动输入不触发。
 
 ## Composer

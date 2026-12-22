@@ -1,20 +1,20 @@
 /**
- * 宿主预览壳与 HiMate 产品网页（同源 iframe）之间的返回协议。
- * - 产品 → 宿主：`himate:back-state`，告知当前是否有可返回的层级（Agent 页、抽屉、产物面板、图片查看器）。
- * - 宿主 → 产品：`himate:host-back`，用户点击宿主 header 返回按钮。
+ * 宿主预览壳与 产品网页（同源 iframe）之间的返回协议。
+ * - 产品 → 宿主：`host:back-state`，告知当前是否有可返回的层级（Agent 页、抽屉、产物面板、图片查看器）。
+ * - 宿主 → 产品：`host:host-back`，用户点击宿主 header 返回按钮。
  * 产品没有可返回层级时，宿主按自身行为处理（当前为「返回宿主应用」说明）。
- * - 产品 → 宿主：`himate:tab-bar`，告知宿主是否显示底部飞书 Tab 栏（只有工作台首页显示，新对话 / 对话页隐藏）。
- * - 宿主 → 产品：`himate:theme`，宿主 header 切换明暗主题后同步给产品（产品不再提供自己的切换入口）。
- * - 产品 → 宿主：`himate:keyboard`，Composer 输入框获得 / 失去焦点，宿主弹出 / 收起模拟键盘。
- * - 宿主 → 产品：`himate:key-input`，模拟键盘按键（字符、退格、发送），由当前聚焦的 Composer 处理。
+ * - 产品 → 宿主：`host:tab-bar`，告知宿主是否显示底部飞书 Tab 栏（只有工作台首页显示，新对话 / 对话页隐藏）。
+ * - 宿主 → 产品：`host:theme`，宿主 header 切换明暗主题后同步给产品（产品不再提供自己的切换入口）。
+ * - 产品 → 宿主：`host:keyboard`，Composer 输入框获得 / 失去焦点，宿主弹出 / 收起模拟键盘。
+ * - 宿主 → 产品：`host:key-input`，模拟键盘按键（字符、退格、发送），由当前聚焦的 Composer 处理。
  * 只校验同源，不传业务数据。纯网页入口（?preview=web 无父窗口）时不发送。
  */
-export const HOST_BACK = "himate:host-back"
-export const BACK_STATE = "himate:back-state"
-export const THEME = "himate:theme"
-export const TAB_BAR = "himate:tab-bar"
-export const KEYBOARD = "himate:keyboard"
-export const KEY_INPUT = "himate:key-input"
+export const HOST_BACK = "host:host-back"
+export const BACK_STATE = "host:back-state"
+export const THEME = "host:theme"
+export const TAB_BAR = "host:tab-bar"
+export const KEYBOARD = "host:keyboard"
+export const KEY_INPUT = "host:key-input"
 export const THEME_STORAGE_KEY = "theme"
 /** 模拟键盘按键：普通字符，或退格 / 发送 */
 export type HostKey = { kind: "text"; text: string } | { kind: "backspace" } | { kind: "enter" }

@@ -10,7 +10,7 @@ function visit(dir) {
       // 阴影是 Agent 模板自带的投影参数（Tailwind shadow-[...] 任意值），不属于主题颜色
       const colorSource = source.replace(/shadow-\[[^\]]*\]/g, "");
       if (
-        !file.endsWith("index.css") &&
+        !["src/index.css", "src/preview/host-preview.css"].includes(file.replaceAll("\\", "/")) &&
         /#[\da-f]{3,8}\b|(?:rgb|hsl)a?\(/i.test(colorSource)
       )
         errors.push(`${file}: 使用语义颜色 Token`);

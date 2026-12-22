@@ -1,13 +1,26 @@
 import { useEffect, useState } from "react"
-import type { ConversationScene } from "@/agent-ui/immersive/contracts"
+import type { ConversationScene, ExecutionStepData } from "@/agent-ui/immersive/contracts"
 
 const completedScenes = new Set<string>()
 
-/** Play new demo turns progressively; historical conversations remain complete. */
+function stageStep(step: ExecutionStepData, index: number, progress: number): ExecutionStepData {
+  if (index < progress) return { ...step, status: "completed" }
+  return {
+    ...step,
+    status: index === progress ? "running" : "pending",
+    actions: undefined,
+    detail: undefined,
+    reasoning: undefined,
+  }
+}
+
+/** 历史对话直接完整显示，新对话按执行步骤播放最后一轮。 */
 export function useDemoPlayback(scene: ConversationScene) {
   const lastTurn = scene.turns.at(-1)
-  const total = lastTurn?.execution.steps.length ?? 0
-  const animate = /\d{13}/.test(scene.id) && !completedScenes.has(scene.id)
+  const execution = lastTurn?.execution
+  const steps = execution ? [...execution.steps, ...(execution.tasks?.flatMap(task => task.steps) ?? [])] : []
+  const total = steps.length
+  const animate = /-\d{13}$/.test(scene.id) && !completedScenes.has(scene.id)
   const [state, setState] = useState({ id: scene.id, progress: animate ? 0 : total })
   const progress = state.id === scene.id ? state.progress : (animate ? 0 : total)
 
@@ -22,19 +35,38 @@ export function useDemoPlayback(scene: ConversationScene) {
     return () => window.clearTimeout(timer)
   }, [animate, progress, total, scene.id])
 
-  const running = animate && progress < total
-  if (!running || !lastTurn) return { scene, running: false }
-  const streaming: ConversationScene = {
-    ...scene,
-    turns: scene.turns.map((turn, index) => index < scene.turns.length - 1 ? turn : {
-      ...turn,
-      assistant: undefined,
-      productBlock: undefined,
-      execution: {
-        ...turn.execution, status: "running", summary: turn.execution.steps[progress]?.title ?? "正在整理结果", duration: "执行中",
-        steps: turn.execution.steps.map((step, stepIndex) => ({ ...step, status: stepIndex < progress ? "completed" : stepIndex === progress ? "running" : "pending", actions: stepIndex < progress ? step.actions : undefined, detail: stepIndex < progress ? step.detail : undefined })),
-      },
-    }),
+  if (!lastTurn || !execution || !animate || progress >= total) return { scene, running: false }
+
+  let offset = execution.steps.length
+  const tasks = execution.tasks?.flatMap((task) => {
+    const start = offset
+    offset += task.steps.length
+    if (start > progress) return []
+    if (offset <= progress) return [task]
+    return [{
+      ...task,
+      status: "running" as const,
+      summary: steps[progress].title,
+      steps: task.steps.map((step, index) => stageStep(step, start + index, progress)),
+    }]
+  })
+  return {
+    running: true,
+    scene: {
+      ...scene,
+      turns: [...scene.turns.slice(0, -1), {
+        ...lastTurn,
+        assistant: undefined,
+        productBlock: undefined,
+        execution: {
+          ...execution,
+          status: "running",
+          summary: steps[progress].title,
+          duration: undefined,
+          tasks,
+          steps: execution.steps.map((step, index) => stageStep(step, index, progress)),
+        },
+      }],
+    } satisfies ConversationScene,
   }
-  return { scene: streaming, running }
 }

@@ -27,9 +27,9 @@
   --color-primary-bg: var(--primary-bg);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -39,6 +39,10 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
+  --color-negative: var(--negative);
+  --color-negative-foreground: var(--negative-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -68,13 +72,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-platform-toolbar: 0 1px 10px --alpha(var(--color-black) / 6%);
-  --shadow-home-card-hover: 0 8px 28px -4px --alpha(var(--foreground) / 10%), 0 2px 8px -2px --alpha(var(--foreground) / 4%);
-  --shadow-agent-platform: inset 0 1px 24px var(--background);
-  --shadow-agent-list: 0 2px 8px --alpha(var(--info) / 15%);
 }
 
-/* .theme-light：在深色模式下局部恢复浅色 Token，用于背景固定为浅色图片的区域（如专家推荐 Banner） */
 :root,
 .theme-light {
   --radius: 0.625rem;
@@ -91,7 +90,6 @@
   --primary-foreground: var(--color-white);
   --secondary: --alpha(var(--color-black) / 4%);
   --secondary-foreground: var(--color-neutral-800);
-  /* 筛选标签等「选中」态：前景色反白，深浅主题各自取值 */
   --selected: var(--color-neutral-800);
   --selected-foreground: var(--color-white);
   --muted: --alpha(var(--color-black) / 4%);
@@ -103,6 +101,10 @@
   --destructive-foreground: var(--color-red-700);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-700);
+  --positive: var(--color-red-600);
+  --positive-foreground: var(--color-red-700);
+  --negative: var(--color-blue-600);
+  --negative-foreground: var(--color-blue-700);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-700);
   --warning: var(--color-amber-500);
@@ -111,7 +113,7 @@
   --input: --alpha(var(--color-black) / 10%);
   --ring: var(--color-neutral-400);
   --sidebar: var(--color-neutral-100);
-  --sidebar-foreground: var(--color-neutral-500);
+  --sidebar-foreground: var(--color-neutral-600);
   --sidebar-primary: var(--color-neutral-800);
   --sidebar-primary-foreground: var(--color-neutral-50);
   --sidebar-accent: --alpha(var(--color-black) / 4%);
@@ -136,11 +138,11 @@
   --popover-foreground: var(--color-neutral-100);
   --primary: var(--color-teal-600);
   --primary-bg: --alpha(var(--color-teal-600) / 15%);
-  --selected: var(--color-neutral-100);
-  --selected-foreground: var(--color-neutral-900);
   --primary-foreground: var(--color-white);
   --secondary: --alpha(var(--color-white) / 4%);
   --secondary-foreground: var(--color-neutral-100);
+  --selected: var(--color-neutral-100);
+  --selected-foreground: var(--color-neutral-900);
   --muted: --alpha(var(--color-white) / 4%);
   --muted-foreground: var(--color-neutral-400);
   --accent: --alpha(var(--color-white) / 4%);
@@ -150,6 +152,10 @@
   --destructive-foreground: var(--color-red-400);
   --info: var(--color-blue-500);
   --info-foreground: var(--color-blue-400);
+  --positive: var(--color-red-500);
+  --positive-foreground: var(--color-red-400);
+  --negative: var(--color-blue-500);
+  --negative-foreground: var(--color-blue-400);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-400);
   --warning: var(--color-amber-500);

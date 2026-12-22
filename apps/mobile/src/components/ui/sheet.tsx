@@ -41,17 +41,14 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
-  overlayClassName,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
-  /** HiMate 移动端：覆盖遮罩样式（如设计稿 50% 黑、无模糊） */
-  overlayClassName?: string
 }) {
   return (
     <SheetPortal>
-      <SheetOverlay className={overlayClassName} />
+      <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}

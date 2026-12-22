@@ -2,19 +2,14 @@
 import type { ProductBlockAction } from '../conversation'
 
 export type SearchResult = { id: string; title: string; description: string; url: string; source: string }
-export type FeishuFormat = "document" | "spreadsheet" | "bitable" | "presentation" | "other"
-
-export type FeishuOfficePreview =
-  | { type: "grid"; sheetName: string; columns: string[]; rows: string[][] }
-  | { type: "slides"; slides: { title: string; points: string[] }[] }
-
 export type PanelView =
   | { type: 'search-results'; title: string; query: string; results: SearchResult[] }
-  | { type: 'browser'; title: string; url: string; provider?: 'feishu'; feishuFormat?: FeishuFormat; officePreview?: FeishuOfficePreview; description?: string; source?: string }
-  | { type: 'file-preview'; title: string; fileName: string; content: string; asset?: { download: string; preview: string; pages?: readonly string[] }; fileType?: string }
-export type ImageView = { type: 'image'; title: string; fileName: string; src: string; alt?: string; fileType?: string; demoDownload?: boolean }
-export type VideoView = { type: 'video'; title: string; fileName: string; src: string; poster: string }
+  | { type: 'browser'; title: string; url: string; description?: string; source?: string; provider?: string; related?: readonly Extract<PanelView, { type: 'browser' }>[] }
+  | { type: 'file-preview'; title: string; fileName: string; content: string; fileType?: string; asset?: { download: string; preview: string } }
+export type ImageView = { type: 'image'; title: string; fileName: string; src: string; alt?: string; fileType?: string }
+export type VideoView = { type: 'video'; title: string; fileName: string; src: string; alt?: string; poster?: string; fileType?: string }
 export type ImmersiveArtifactTarget = PanelView | ImageView | VideoView
+export type PanelTab = { id: string } & PanelView
 
 export type ExecutionActionData = { label: string; type: 'skill' | 'api' | 'query' | 'script' | 'file' | 'connector' | 'knowledge' | 'web'; target?: ImmersiveArtifactTarget }
 export type ReasoningData = { id: string; content: string; running?: boolean }
@@ -34,13 +29,13 @@ export type AssistantMessageData = { attachments?: AssistantAttachment[]; clarif
 export type ClarificationFollowUpData = { assistant: AssistantMessageData & { kind: 'question' }; execution: ExecutionData; id: string }
 export type ClarificationFormData = { defaultOpen?: boolean; description?: string; fields: ClarificationField[]; followUp?: ClarificationFollowUpData; id: string; initialValues?: Record<string, ClarificationFieldValue>; submitLabel?: string; title: string }
 export type ApprovalOutcomeData = { execution: ExecutionData; assistant: AssistantMessageData; productBlock?: ProductConversationBlock }
-export type ImmersiveConversationTurn = { id: string; awaitingApproval?: boolean; approvalOutcomes?: { approved: ApprovalOutcomeData; rejected: ApprovalOutcomeData }; expert?: string; user: { content: string; attachments?: MessageAttachment[]; timestamp?: string }; execution: ExecutionData; assistant?: AssistantMessageData; productBlock?: ProductConversationBlock }
+export type ImmersiveConversationTurn = { id: string; awaitingApproval?: boolean; approvalDecision?: "approved" | "rejected"; approvalOutcomes?: { approved: ApprovalOutcomeData; rejected: ApprovalOutcomeData }; expert?: string; user: { content: string; attachments?: MessageAttachment[]; timestamp?: string }; execution: ExecutionData; assistant?: AssistantMessageData; productBlock?: ProductConversationBlock }
 /** keyword 为子串匹配、最长命中优先；regex 仅在关键词全未命中时按声明顺序兜底。 */
 export type SceneTrigger = { type: 'keyword' | 'regex'; patterns: string[] }
 export type ImmersiveConversationScene = { id: string; title?: string; trigger?: SceneTrigger; turns: ImmersiveConversationTurn[] }
 
 export type ImmersiveConversationMeta = { id: string; title: string; loading?: boolean; unread?: boolean; waitingForReply?: boolean; approvalStatus?: 'pending' | 'approved' | 'rejected'; initialMessage?: string; expert?: string }
-export type ProductIdentity = { name: string; avatar: 'bot' | 'himate' }
+export type ProductIdentity = { name: string; avatar: 'bot' }
 export type NavigationItem = { id: 'new-conversation' | 'capability-hub' | 'scheduled-task' | 'file-library'; label: string; visualKey: 'newConversation' | 'capabilityHub' | 'scheduledTask' | 'fileLibrary' }
 export type WelcomeExpert = { id: string; label: string; visualKey: 'document' | 'data' | 'travel' | 'office' | 'research' | 'campus' | 'ux' | 'industry' }
 export type WelcomeRecommendation = { expertId: string; prompt: string }

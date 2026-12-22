@@ -21,6 +21,7 @@
 
 ## 实现约束
 
+- 共享层由 `npm run sync:base` 从锁定的 hisense-common-shadcn 同步，不手改。见 [基准关系](skills/himate-prototype/references/base-relation.md)。
 - 保持 React 19 + TypeScript + Vite 8 + Tailwind CSS v4；基础组件使用现有 shadcn / Base UI，不混入 Radix 或另造一套基础控件。
 - 页面、组件、业务数据分离。新增首页条目改 `apps/desktop-web/src/components/agent-layout/home-data.ts`；新剧本改 `conversation-data.ts`；交付物内容改 `panel-data.ts`。
 - 图标优先复用注册表 / lucide-react；Figma 提供的静态素材通过本地资源文件复用。不得用临时 Figma URL 作为运行时资源。
@@ -32,7 +33,7 @@
 ## 验证与完成条件
 
 - 根目录安装：`npm ci`；开发：`npm run dev -- --host 127.0.0.1 --port 5173`。
-- 交付前运行根目录 `npm run gate`，它先检查治理，再检查应用 lint、剧本、Token、类型与构建。不得仅凭 dev server 启动成功宣称验证通过。
+- 交付前运行根目录 `npm run gate`，它先检查治理与基准漂移，再检查应用 lint、剧本、Token、类型与构建。不得仅凭 dev server 启动成功宣称验证通过。
 - UI 改动检查实际页面和相关宽度；不修改无关页面。保留可用预览，停止后自动重启；不要同时启动多个占用不同端口的实例而不说明。
 - 变更行为后更新 `CHANGELOG.md` 的 `[Unreleased]`。只记录已实现和已验证的内容。
 - 改架构 / 目录 / 依赖边界时更新架构文档并新增 ADR；改交互 / 尺寸 / 断点时更新 skill 的对应 rules。

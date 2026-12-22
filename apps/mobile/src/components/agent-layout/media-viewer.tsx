@@ -22,7 +22,7 @@ export function MediaViewer({ title, fileName, onClose, tools, children, onKeyDo
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
       <DialogPortal>
-        <DialogPrimitive.Popup className="fixed inset-0 z-60 flex flex-col bg-black text-white outline-none" onKeyDown={onKeyDown}>
+        <DialogPrimitive.Popup className="fixed inset-y-0 inset-x-0 z-60 mx-auto w-full max-w-(--mobile-design-width) flex flex-col bg-black text-white outline-none" onKeyDown={onKeyDown}>
           <header className="shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
             <DialogTitle className="sr-only">{title}</DialogTitle>
             <p className="wrap-anywhere text-center text-sm text-white/85">{fileName}</p>
