@@ -123,7 +123,7 @@ export function CollapsibleGroupHeader({ label, open, onOpenChange, action }: { 
     <div className="flex min-w-0 items-center">
       <SidebarGroupLabel
         render={<button type="button" />}
-        className="group/label min-w-0 flex-1 cursor-pointer rounded-full px-2 text-sm font-normal text-sidebar-foreground hover:bg-sidebar-accent"
+        className="group/label min-w-0 flex-1 cursor-pointer rounded-[10px] radius-full:rounded-full px-2 text-sm font-normal text-sidebar-foreground hover:bg-sidebar-accent"
         onClick={() => onOpenChange(!open)}
       >
         <span className="truncate">{label}</span>
@@ -189,7 +189,7 @@ export function AgentSidebar({
                 className={cn(
                   "text-sidebar-accent-foreground hover:bg-sidebar-accent",
                   // 与图标栏的「展开导航」同形：36px、10px 圆角
-                  drawer ? "size-10 rounded-full [&_svg]:size-6" : "size-9 rounded-full",
+                  drawer ? "size-10 rounded-[10px] radius-full:rounded-full [&_svg]:size-6" : "size-9 rounded-[10px] radius-full:rounded-full",
                 )}
                 onClick={drawer ? onClose : onCollapse}
               >
@@ -242,7 +242,7 @@ export function AgentSidebar({
                 aria-label={darkMode ? "切换到浅色模式" : "切换到深色模式"}
                 className={cn(
                   "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                  drawer && "size-10 rounded-full [&_svg]:size-5",
+                  drawer && "size-10 rounded-[10px] radius-full:rounded-full [&_svg]:size-5",
                 )}
                 onClick={() => onDarkModeChange(!darkMode)}
               >
@@ -320,7 +320,7 @@ function PrimaryMenuItem({
       <SidebarMenuButton
         isActive={active}
         className={cn(
-          "h-9 rounded-full px-2 text-sm font-medium text-sidebar-accent-foreground data-active:bg-primary-bg data-active:text-teal-800 data-active:hover:bg-primary-bg data-active:hover:text-teal-800 dark:data-active:text-teal-200 dark:data-active:hover:text-teal-200",
+          "h-9 rounded-[10px] radius-full:rounded-full px-2 text-sm font-medium text-sidebar-accent-foreground data-active:bg-primary-bg data-active:text-teal-800 data-active:hover:bg-primary-bg data-active:hover:text-teal-800 dark:data-active:text-teal-200 dark:data-active:hover:text-teal-200",
           outline && "border border-sidebar-border bg-card shadow-xs hover:bg-sidebar-accent",
           drawer && "h-10 px-2.5 text-base [&_svg]:size-[18px]",
           drawer && outline && "mb-2 h-12 justify-center rounded-full",
@@ -428,7 +428,7 @@ function ConversationMenuItem({
             <SidebarMenuButton
               isActive={active}
               className={cn(
-                "h-8 rounded-full px-2 pr-7 text-sm font-normal text-foreground hover:text-foreground data-active:bg-sidebar-accent data-active:font-normal data-active:text-foreground",
+                "h-8 rounded-[10px] radius-full:rounded-full px-2 pr-7 text-sm font-normal text-foreground hover:text-foreground data-active:bg-sidebar-accent data-active:font-normal data-active:text-foreground",
                 (conversation.waitingForReply || conversation.approvalStatus === "pending") && "pr-[76px]",
                 drawer && "h-10 px-1 pr-9 text-base",
                 drawer && (conversation.waitingForReply || conversation.approvalStatus === "pending") && "pr-[88px]",
@@ -489,7 +489,7 @@ function ConversationMenuItem({
                     type="button"
                     aria-label={`${conversation.title}的更多操作`}
                     className={cn(
-                      "absolute right-1 top-1.5 z-10 grid size-5 place-items-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground opacity-0 outline-none transition-opacity hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring group-hover/menu-item:opacity-100",
+                      "absolute right-1 top-1.5 z-10 grid size-5 place-items-center rounded-md radius-full:rounded-full bg-sidebar-accent text-sidebar-accent-foreground opacity-0 outline-none transition-opacity hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring group-hover/menu-item:opacity-100",
                       menuOpen && "opacity-100",
                       drawer && "right-2 top-2 size-6",
                     )}
@@ -527,7 +527,7 @@ function hasAttention(items: Conversation[], readConversationIds: Set<string>) {
 }
 
 const railButtonClass =
-  "relative grid size-9 shrink-0 place-items-center rounded-full text-sidebar-accent-foreground outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-active:bg-primary-bg data-active:text-teal-800 data-active:hover:bg-primary-bg data-active:hover:text-teal-800 dark:data-active:text-teal-200 dark:data-active:hover:text-teal-200 data-popup-open:bg-sidebar-accent [&_svg]:size-4"
+  "relative grid size-9 shrink-0 place-items-center rounded-[10px] radius-full:rounded-full text-sidebar-accent-foreground outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-active:bg-primary-bg data-active:text-teal-800 data-active:hover:bg-primary-bg data-active:hover:text-teal-800 dark:data-active:text-teal-200 dark:data-active:hover:text-teal-200 data-popup-open:bg-sidebar-accent [&_svg]:size-4"
 
 /**
  * 折叠态导航：只保留图标。主导航项点击直达，Tooltip 显示名称；

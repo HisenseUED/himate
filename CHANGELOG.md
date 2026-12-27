@@ -3,6 +3,8 @@
 记录用户可见行为、工程结构和协作契约的实际变化。新条目追加到 `[Unreleased]`；只在明确发布时建立版本节点。本文件不代替任务计划或运行日志。
 
 ## [Unreleased]
+- 共享层升级到 hisense-common-shadcn v2.0.6。
+- 基准把全圆角改为可选模式后，双端在 `index.html` 开启 `data-radius="full"`，界面保持胶囊形；侧边栏的圆角写法改为 `radius-full:rounded-full`。
 - 共享层升级到 hisense-common-shadcn v2.0.5。
 - 侧边栏菜单项、展开收起与收起态图标按钮、对话列表项、推荐指令列表项改为胶囊形。侧边栏当前菜单改用主色浅底和深青绿色文字与图标，与基础仓库一致；对话列表的选中态保持中性底色。
 - 共享层升级到 hisense-common-shadcn v2.0.4。按钮、输入框、下拉框、开关组、Tab 和分页改为胶囊形；卡片、首页、专家页、Composer 等自定义区域的圆角保持不变。新增 collapsible、empty、input-group、kbd、toggle、toggle-group 六个官方组件（尚未在业务中使用）。
